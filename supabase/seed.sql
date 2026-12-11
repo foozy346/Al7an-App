@@ -1,0 +1,15 @@
+-- ---------------------------------------------------------------------------
+-- Al7an App - local seed placeholder
+--
+-- Auth users cannot be seeded safely with plain SQL because Supabase Auth owns
+-- password hashing and identities. Create demo users through Studio
+-- (Authentication -> Users) after `supabase start`, then promote one account:
+--
+--   begin;
+--   select set_config('al7an.provisioning', 'on', true);
+--   update public.profiles set role = 'admin' where email = 'admin@al7an.test';
+--   commit;
+--
+-- Stages/classes are owner-scoped in Phase 1, so demo curriculum rows should be
+-- created by the signed-in owner from the app or dashboard in a later phase.
+-- ---------------------------------------------------------------------------

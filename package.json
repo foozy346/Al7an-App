@@ -1,0 +1,25 @@
+{
+  "name": "al7an-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Al7an App monorepo: Flutter mobile app, Next.js admin dashboard and Supabase backend.",
+  "scripts": {
+    "db:test": "node supabase/tests/run-pgtap.mjs",
+    "mobile:get": "cd mobile && flutter pub get",
+    "mobile:format": "cd mobile && dart format .",
+    "mobile:format:check": "cd mobile && dart format --set-exit-if-changed .",
+    "mobile:analyze": "cd mobile && flutter analyze",
+    "mobile:test": "cd mobile && flutter test",
+    "admin:install": "npm --prefix admin install",
+    "admin:dev": "npm --prefix admin run dev",
+    "admin:build": "npm --prefix admin run build",
+    "admin:format": "npm --prefix admin run format",
+    "admin:format:check": "npm --prefix admin run format:check",
+    "admin:lint": "npm --prefix admin run lint",
+    "admin:test": "npm --prefix admin run test"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-pgtap": "^0.1.3"
+  }
+}

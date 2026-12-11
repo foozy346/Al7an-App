@@ -1,0 +1,79 @@
+import 'package:al7an_app/core/widgets/splash_screen.dart';
+import 'package:al7an_app/features/auth/presentation/auth_controller.dart';
+import 'package:al7an_app/features/auth/presentation/sign_in_screen.dart';
+import 'package:al7an_app/features/home/presentation/admin_home_screen.dart';
+import 'package:al7an_app/features/home/presentation/home_screen.dart';
+import 'package:al7an_app/features/home/presentation/placeholder_screen.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+GoRouter createAppRouter(AuthController auth) {
+  return GoRouter(
+    initialLocation: '/splash',
+    refreshListenable: auth,
+    redirect: (context, state) {
+      final location = state.matchedLocation;
+
+      if (auth.isInitializing) {
+        return location == '/splash' ? null : '/splash';
+      }
+
+      final user = auth.user;
+      final isLogin = location == '/login';
+      final isSplash = location == '/splash';
+
+      if (user == null) {
+        return isLogin ? null : '/login';
+      }
+
+      final home = user.isAdmin ? '/admin' : '/home';
+
+      if (isLogin || isSplash) {
+        return home;
+      }
+
+      if (location.startsWith('/admin') && !user.isAdmin) {
+        return '/home';
+      }
+
+      if (location.startsWith('/home') && user.isAdmin) {
+        return '/admin';
+      }
+
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => SignInScreen(controller: auth),
+      ),
+      GoRoute(
+        path: '/home',
+        builder: (context, state) => HomeScreen(user: auth.user!),
+        routes: [
+          GoRoute(
+            path: 'section/:sectionId',
+            builder: (context, state) => PlaceholderScreen(
+              sectionId: state.pathParameters['sectionId'] ?? 'unknown',
+              user: auth.user!,
+              onSignOut: auth.signOut,
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/admin',
+        builder: (context, state) =>
+            AdminHomeScreen(user: auth.user!, onSignOut: auth.signOut),
+      ),
+    ],
+    errorBuilder: (context, state) => Scaffold(
+      appBar: AppBar(title: const Text('Al7an')),
+      body: Center(child: Text(state.error?.toString() ?? 'Not found')),
+    ),
+  );
+}
