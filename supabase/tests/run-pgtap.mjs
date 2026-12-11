@@ -67,6 +67,37 @@ const authShim = `
   grant usage on schema public to anon, authenticated;
   alter default privileges in schema public
     grant execute on functions to anon, authenticated;
+
+  -- Minimal Supabase Storage shim. The real project already owns this schema;
+  -- PGlite needs just the tables/columns touched by our policies and tests.
+  create schema if not exists storage;
+
+  create table if not exists storage.buckets (
+    id text primary key,
+    name text not null,
+    owner uuid,
+    public boolean not null default false,
+    file_size_limit bigint,
+    allowed_mime_types text[],
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+  );
+
+  create table if not exists storage.objects (
+    id uuid primary key default gen_random_uuid(),
+    bucket_id text not null references storage.buckets (id),
+    name text not null,
+    owner uuid,
+    metadata jsonb,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+  );
+
+  alter table storage.objects enable row level security;
+
+  grant usage on schema storage to anon, authenticated;
+  grant select, insert, update, delete on storage.objects to authenticated;
+  grant select on storage.buckets to authenticated;
 `;
 
 function tapLines(results) {
