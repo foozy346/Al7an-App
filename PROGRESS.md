@@ -1,11 +1,11 @@
-# Al7an App — Phase 1 Progress
+# Al7an App — Progress and Handoff
 
 > Living handoff file. Update it after every meaningful step so work can resume after an interruption or be delegated safely.
 
-**Last updated:** 2026-12-11
+**Last updated:** 2026-12-12
 **Working directory:** `D:\Work\Code\Al7an App`
-**Scope:** Phase 1 (Foundation) — complete and verified.
-**Status:** ✅ All Phase 1 deliverables implemented; all available checks green.
+**Scope:** Phase 1 (Foundation) + Phase 2 (Content admin).
+**Status:** ✅ Phase 2 implemented and all locally available checks are green. ⚠️ Live Supabase Storage/auth flows are **unverified** on this machine (see §6).
 
 ---
 
@@ -13,27 +13,40 @@
 
 | Item | Status |
 | --- | --- |
-| Written brief | Present in the task message. |
+| Written brief | Present in the task messages. |
 | Attachment / full brief | **Not found** in the workspace. |
-| Landing-page reference image | `1796998183550_image.png` (1024×1536) added by the user. |
+| Landing-page reference image | `1796998183550_image.png` (1024×1536). |
 | Image readable by agent? | No (the model cannot view images). OCR/colour analysis was used. |
 | Design palette detected | Navy `#002665` / `#012D78`, cream `#FDF6EC` / `#F3E2CE`, gold `#C9A24A`. |
 
-### Assumptions in force
+### Phase 1 assumptions (still in force)
 
 1. The landing page is reconstructed from the written requirements plus OCR/colour analysis of the reference image.
-2. Email sign-in means email + password. No sign-up UI in Phase 1.
+2. Email sign-in means email + password. No sign-up UI.
 3. `profiles.role` (`admin` / `user`) is the source of truth.
-4. Stages and classes are owner-scoped in Phase 1, matching the strict RLS requirement.
-5. Admin dashboard is an auth + stats shell; CRUD screens are Phase 2.
-6. FCM is documented for Phase 2 but not implemented in Phase 1.
-7. Demo accounts are provisioned manually in Supabase; no auth users are seeded in SQL.
-8. Tests run against placeholder environment values; real Supabase credentials are supplied by the user.
+4. Stages and classes are owner-scoped, matching the strict Phase 1 RLS requirement.
+5. FCM is documented but not implemented.
+6. Demo accounts are provisioned manually in Supabase; no auth users are seeded in SQL.
+7. Tests run against placeholder environment values; real Supabase credentials are supplied by the user.
+8. Shared curriculum visibility (all authenticated users) remains deferred.
+
+### Phase 2 assumptions and decisions
+
+1. `occasions.name` is the Arabic display name; `occasions.type` is one of `annual`, `fasting`, `joyful`, `holy_week`, `feast`.
+2. Hymn text columns default to empty, but the Zod form requires **title + stage + at least one** non-empty text column. This lets an admin save a draft before all three texts are ready.
+3. Deleting a stage that still has hymns is blocked by the FK (`on delete restrict`); the UI shows an Arabic error. Deleting an occasion sets its hymns' `occasion_id` to `null`.
+4. Audio is limited to **25 MiB** and `mp3` / `m4a` / `aac` / `wav`. The bucket is private.
+5. Any signed-in user may read audio objects; hymn **metadata** is still limited to `is_published = true` for non-admins.
+6. Upload progress uses a same-origin XHR route (`POST /api/hymns/audio`) that forwards to Storage under the admin's session. Text mutations use server actions. **No service-role key** is used by the app.
+7. Coptic text uses **Noto Sans Coptic** (SIL OFL), downloaded locally. Swapping the font means replacing `admin/public/fonts/NotoSansCoptic-Regular.ttf` and updating the `font-coptic` mapping in `tailwind.config.ts` / `globals.css`.
+8. Phase 2 deliberately does **not** add the mobile hymn library/player (Phase 3). No shared types were changed.
+9. Admin pages live under `/dashboard/...` behind the existing middleware guard, but every page and mutation also re-checks `profiles.role` on the server.
 
 ### Open questions (non-blocking defaults chosen)
 
 1. Should stages/classes become readable by all authenticated users later? Default: yes, in a later phase.
 2. Is magic-link sign-in also required? Default: password only.
+3. Should published hymns also be readable anonymously for a future public web player? Default: no; signed-in only for now.
 
 ---
 
@@ -43,10 +56,10 @@
 | --- | --- |
 | Node.js / npm | Installed (`v26.15.0`, npm `12.2.3`). |
 | Git | Installed (`2.56.1.2`, `C:\Program Files\Git\cmd`). |
-| Flutter SDK | **Installed and verified**: `3.50.3` stable at `D:\tools\flutter` (archive SHA-256 matched the official hash). Bundled Dart `3.14.3`. |
+| Flutter SDK | **Installed and verified**: `3.50.3` stable at `D:\tools\flutter`. Bundled Dart `3.14.3`. |
 | Flutter dependency | `material_ui 1.13.0` (Flutter 3.47+ moved Material out of `package:flutter/material.dart`). |
 | Supabase CLI / Docker | Not installed; Docker/WSL unavailable. |
-| pgTAP runner | Fallback: PGlite + `@electric-sql/pglite-pgtap` via `npm run db:test`. |
+| pgTAP runner | Fallback: PGlite + `@electric-sql/pglite-pgtap` via `npm run db:test`. Includes a Storage shim. |
 | Tesseract OCR | Installed at `C:\Program Files\Tesseract-OCR`; Arabic data in `D:\tools\tessdata`. |
 
 > On this machine, prepend `C:\Program Files\Git\cmd` to `PATH` before running Flutter commands, otherwise the SDK cannot determine its engine version.
@@ -58,23 +71,26 @@
 ### Root / monorepo
 
 - [x] Create `/mobile`, `/admin`, `/supabase` structure.
-- [x] Root `.gitignore`.
+- [x] Root `.gitignore` (ignores every `.env*` file, build output and `node_modules`).
 - [x] Root `.env.example` with all environment variables.
 - [x] Root `package.json` helper scripts (`db:test`, `mobile:*`, `admin:*`).
-- [x] Root `README.md` with setup, env vars, test commands and Phase 1 notes.
-- [ ] Optional `git init` and initial commit (not done; files are on disk only).
+- [x] Root `README.md` with setup, env vars, test commands and scope notes.
+- [x] `git init` + baseline commit (`9d005f8 chore: baseline Phase 1 foundation`).
 
 ### Supabase
 
 - [x] `supabase/config.toml`.
 - [x] Migration: enum `account_type`, `profiles`, `stages`, `classes`, indexes, `updated_at` triggers.
 - [x] Migration: `is_admin()`, `handle_new_user()`, role-escalation guard, email sync.
-- [x] Migration: RLS for all three tables (owner + admin), grants.
-- [x] pgTAP suite: 29 assertions covering user isolation, admin full access, role escalation.
-- [x] PGlite runner `supabase/tests/run-pgtap.mjs` for Docker-less test execution.
+- [x] Migration: RLS for Phase 1 tables (owner + admin), grants.
+- [x] Phase 2 migration: `occasion_type`, `occasions`, `hymns`, indexes, `updated_at` triggers.
+- [x] Phase 2 migration: RLS for occasions/hymns (admin full; users read occasions + published hymns only; no user writes).
+- [x] Phase 2 migration: private `hymn-audio` bucket (25 MiB, audio MIME allowlist, admin write/delete, authenticated read).
+- [x] pgTAP suite: 29 Phase 1 assertions + 32 Phase 2 assertions.
+- [x] PGlite runner `supabase/tests/run-pgtap.mjs` (with Storage shim) for Docker-less test execution.
 - [x] `supabase/seed.sql` placeholder + docs.
-- [x] **DB tests pass** via `npm run db:test` (29/29).
-- [ ] Re-run with real Supabase CLI (`supabase test db`) when Docker is available.
+- [x] **DB tests pass** via `npm run db:test` (61/61).
+- [ ] Re-run with a real Supabase CLI/Docker stack (`supabase test db`) when available.
 
 ### Mobile (Flutter)
 
@@ -86,12 +102,13 @@
 - [x] Sign-in screen with Arabic validation and error messages.
 - [x] User home: header, status badge, 8-tile menu, bottom navigation.
 - [x] Admin home screen and session restoration.
-- [x] Placeholder screen for all 8 tiles.
+- [x] Placeholder screen for all 8 tiles (hymns included — **no** Phase 3 library/player).
 - [x] Arabic app names for Android, iOS and web; cream/navy web manifest.
 - [x] Dev preview entrypoint `tool/preview.dart` (fake auth, no Supabase needed).
 - [x] Flutter formatter/analyzer clean.
 - [x] Widget tests: admin routing, user routing, home content/navigation, dark mode, sign-out.
 - [x] **Flutter tests pass** (12/12) and web release build succeeds.
+- [x] Phase 2 regression re-run: no mobile changes, all checks still green.
 
 ### Admin (Next.js)
 
@@ -104,64 +121,102 @@
 - [x] Vitest + Testing Library setup.
 - [x] Tests: admin sign-in redirect, non-admin denial, profile/role helpers, error path.
 - [x] Prettier/ESLint clean.
-- [x] **Admin tests pass** (8/8) and production build succeeds.
+- [x] **Admin tests pass** (originally 8/8) and production build succeeds.
+
+#### Phase 2 content admin
+
+- [x] Server-side admin guard (`getAdminContext` / `requireAdminPage`); middleware remains UX only.
+- [x] Zod schemas for stages, classes, occasions, hymns, publish toggle, filters.
+- [x] Server actions for every mutation with Arabic success/error messages.
+- [x] CRUD pages for stages, classes, occasions and hymns.
+- [x] Delete confirmation dialog naming the affected item.
+- [x] Hymn list: title search, stage + occasion filters, publish/unpublish toggle, pagination (10/page).
+- [x] Hymn editor: three columns (Coptic + transliteration LTR, Arabic RTL), `font-coptic` mapping.
+- [x] Audio upload with progress, in-page preview, replace/remove; stores object path in `audio_path`.
+- [x] Admin-checked upload endpoint `POST /api/hymns/audio` with extension/size validation.
+- [x] Old audio object removed when replaced/removed on save; audio removed when hymn is deleted.
+- [x] Noto Sans Coptic (OFL) font added locally with license file.
+- [x] Vitest: validation schemas, hymn filters, server-action authorization, hymn form + audio states.
+- [x] **Phase 2 admin checks pass**: format, lint, 32 tests, production build.
 
 ### Final verification
 
+- [x] `npm run db:test`
 - [x] `dart format --set-exit-if-changed .`
 - [x] `flutter analyze`
 - [x] `flutter test`
 - [x] `flutter build web --release`
-- [x] `npm run db:test`
 - [x] `npm --prefix admin run format:check`
 - [x] `npm --prefix admin run lint`
 - [x] `npm --prefix admin run test`
 - [x] `npm --prefix admin run build`
-- [x] Record full results in final response and in this file.
+- [x] Record full results in the final response and in this file.
+
+### Git commits
+
+| Step | Commit |
+| --- | --- |
+| Baseline Phase 1 | `9d005f8 chore: baseline Phase 1 foundation` |
+| Item 1 — database | `6d5d457 feat(db): add occasions, hymns, and hymn audio storage` |
+| Item 2 — admin dashboard | `ec072a8 feat(admin): add Arabic content admin for stages, classes, occasions, and hymns` |
+| Item 3 — no mobile changes | Verified: `git diff 9d005f8 -- mobile` is empty. |
+| Item 4 — docs | This file + README updates (see `git log`). |
 
 ---
 
 ## 4. Test log
 
-| Date | Step | Command | Result |
-| --- | --- | --- | --- |
-| 2026-12-11 | Supabase RLS | `npm run db:test` | ✅ 29/29 pgTAP assertions passed (PGlite) |
-| 2026-12-11 | Mobile format | `dart format --set-exit-if-changed .` | ✅ 22 files checked, 0 changed |
-| 2026-12-11 | Mobile analyze | `flutter analyze` | ✅ No issues found |
-| 2026-12-11 | Mobile tests | `flutter test` | ✅ 12/12 tests passed (2 files) |
-| 2026-12-11 | Mobile web build | `flutter build web --release` | ✅ `Built build\web` |
-| 2026-12-11 | Admin format | `npm run format:check` | ✅ All matched files use Prettier |
-| 2026-12-11 | Admin lint | `npm run lint` | ✅ ESLint clean |
-| 2026-12-11 | Admin tests | `npm test` | ✅ 2 files / 8 tests passed |
-| 2026-12-11 | Admin build | `npm run build` | ✅ 6 app routes + middleware, static/dynamic split |
+### Final Phase 2 regression — 2026-12-12
 
-### Flutter test breakdown (12)
+| Step | Command | Result |
+| --- | --- | --- |
+| Supabase RLS | `npm run db:test` | ✅ 61/61 pgTAP assertions (`001` 29/29, `002` 32/32) via PGlite |
+| Mobile format | `dart format --set-exit-if-changed .` | ✅ 23 files checked, 0 changed |
+| Mobile analyze | `flutter analyze` | ✅ No issues found |
+| Mobile tests | `flutter test` | ✅ 12/12 tests passed (2 files) |
+| Mobile web build | `flutter build web --release` | ✅ `Built build\web` (exit 0) |
+| Admin format | `npm run format:check` | ✅ All matched files use Prettier |
+| Admin lint | `npm run lint` | ✅ ESLint clean |
+| Admin tests | `npm test` | ✅ 5 files / 32 tests passed |
+| Admin build | `npm run build` | ✅ 20 routes + middleware (Next.js 15.5.29) |
 
-- Sign-in screen shown when no session.
-- Admin sign-in routes to the admin home.
-- Regular user sign-in routes to the home screen.
-- Existing admin session restores to admin home.
-- Existing user session restores to user home.
-- Invalid credentials stay on sign-in with an error.
-- Sign-out from admin home returns to sign-in.
-- Home shows header, status badge, eight tiles and bottom navigation.
-- Home is Arabic, RTL and supports dark mode.
-- Account placeholder shows the signed-in user and sign-out.
-- A tile opens its placeholder screen.
+> `flutter build web` emits a non-fatal Wasm dry-run note on stderr. In a PowerShell pipeline with `2>&1` this can look like a tool error; redirecting to a log file confirms `EXITCODE=0`. Use `--no-wasm-dry-run` if the note is distracting.
 
-### pgTAP coverage (29)
+### Phase 1 baseline log (2026-12-11)
 
-User isolation for `profiles`, `stages`, `classes`; cross-user update/delete denial; admin read/update/delete/create on all tables; admin role changes and demotion. Full list is printed by `npm run db:test`.
+| Step | Command | Result |
+| --- | --- | --- |
+| Supabase RLS | `npm run db:test` | ✅ 29/29 pgTAP assertions passed (PGlite) |
+| Mobile format | `dart format --set-exit-if-changed .` | ✅ 22 files checked, 0 changed |
+| Mobile analyze | `flutter analyze` | ✅ No issues found |
+| Mobile tests | `flutter test` | ✅ 12/12 tests passed (2 files) |
+| Mobile web build | `flutter build web --release` | ✅ `Built build\web` |
+| Admin format | `npm run format:check` | ✅ All matched files use Prettier |
+| Admin lint | `npm run lint` | ✅ ESLint clean |
+| Admin tests | `npm test` | ✅ 2 files / 8 tests passed |
+| Admin build | `npm run build` | ✅ 6 app routes + middleware |
+
+### pgTAP coverage (61)
+
+- **`001_rls.test.sql` (29):** unauthenticated denial; user isolation for `profiles`, `stages`, `classes`; cross-user update/delete denial; admin read/write/delete/create on Phase 1 tables; admin role changes and demotion; class parent-stage ownership.
+- **`002_content_rls.test.sql` (32):** user reads every occasion and only published hymns; user cannot read drafts or insert/update/delete hymns/occasions; user cannot upload/replace/delete audio; user can read audio objects; admin reads drafts, writes occasions/hymns, uploads/reads/replaces/deletes audio; bucket is private, 25 MiB, MP3/WAV MIME allowed; unsupported extension rejected.
+
+### Vitest coverage (32)
+
+- Existing auth tests (sign-in redirect, non-admin denial, invalid credentials, profile-load failure, role mapping).
+- Content validation: occasion type, sort coercion, empty optional fields → `null`, hymn requires at least one text column, hymn with Arabic-only text, missing title, filter parsing/pagination hrefs.
+- Server actions: admin creates an occasion; admin creates a hymn with all three texts + audio; admin publishes; signed-in non-admin and signed-out visitor are rejected before any write; invalid input returns Arabic field errors.
+- Hymn form: three labelled text fields with correct `dir`; `font-coptic`; idle audio state; upload progress (`aria-valuenow`, percentage); success → path + preview `<audio>`; unsupported type error; server error; remove clears `audio_path`.
 
 ---
 
 ## 5. Decisions and notes for the next agent
 
-- Migrations are intentionally split into schema → auth helpers → RLS so each layer is reviewable.
-- `handle_new_user()` is `security definer`; it sets a transaction-local `al7an.provisioning` flag so the role guard permits a trusted admin bootstrap.
+- Migrations are intentionally split by layer: core schema → auth helpers → RLS → Phase 2 content schema → content RLS → Storage.
+- `handle_new_user()` is `security definer`; it sets a transaction-local `al7an.provisioning` flag so the role guard permits trusted admin bootstrap.
 - Non-admin users can update their own profile but **cannot** change `role` (guarded twice: trigger + RLS `WITH CHECK`).
 - Class inserts additionally require the parent stage to be owned by the caller unless the caller is an admin.
-- The Docker-less pgTAP runner shims only `auth.users`, `auth.uid()`, `anon` and `authenticated`. It is not a replacement for `supabase test db` in CI.
+- The Docker-less pgTAP runner shims `auth.users`, `auth.uid()`, `anon`, `authenticated`, and the Storage tables/policies used by the suite. It is **not** a replacement for `supabase test db` in CI.
 - Flutter 3.50 deprecates `package:flutter/material.dart`; all app/test imports use `package:material_ui/material_ui.dart`.
 - `Supabase.initialize` uses `publishableKey` (mapped from `SUPABASE_ANON_KEY`); `anonKey` is deprecated.
 - `mobile/.env` is a declared Flutter asset. Create it (even empty) before building; `--dart-define` values take precedence.
@@ -172,5 +227,53 @@ User isolation for `profiles`, `stages`, `classes`; cross-user update/delete den
   update public.profiles set role = 'admin' where email = 'admin@al7an.test';
   commit;
   ```
-- The reference image is 1024×1536, portrait. Colour sampling suggests a navy hero/header, cream body, and rounded cards. OCR is unreliable because of the stylised Arabic type; use the visible requirements as the source of truth.
-- Remaining Phase 2 items: real CRUD screens, shared curriculum visibility, FCM push notifications, broader admin analytics, CI with Docker/Supabase CLI.
+- Admin mutations re-check the role in the server action. Do not move authorization into client components.
+- Audio uploads go through the admin's Supabase session; there is deliberately no service-role key in the Next.js app.
+- `audio_path` stores an object path (for example `hymns/<uuid>.mp3`), not a public URL. Previews use one-hour signed URLs.
+- Hymn form saves text and `audio_path` together. Uploading creates the object immediately; if the admin abandons the form, the object is orphaned until manually removed. Replacing/removing after a successful upload cleans up the previous object on save.
+
+---
+
+## 6. Unverified items and manual smoke-test checklist
+
+These could **not** be verified on this machine because there is no Docker, Supabase CLI, or live Supabase project, and the model cannot perform a real browser sign-in:
+
+1. Real `storage.buckets` / `storage.objects` policies and private-bucket behavior against hosted Supabase.
+2. Real audio upload, 25 MiB enforcement, MIME allowlist enforcement, replace and delete.
+3. Real signed-URL generation and in-page `<audio>` playback.
+4. Real Postgres RLS (pgTAP ran on PGlite with a Storage shim).
+5. Real admin sign-in/session cookies and server-action authentication.
+6. XHR upload progress against the live endpoint (Vitest uses a fake XHR).
+7. Cross-browser rendering of Noto Sans Coptic and the RTL/LTR three-column editor.
+
+Do **not** mark these as passed until the checklist below is run against a live project.
+
+### Manual smoke-test checklist (live Supabase)
+
+1. Apply all six migrations with `supabase db push` (or the SQL editor).
+2. In **Storage**, confirm `hymn-audio` is **private**, 25 MiB, and lists the audio MIME types.
+3. Create/promote the demo admin (`admin@al7an.test`) and a normal user (`user@al7an.test`).
+4. Sign in to the admin dashboard as the admin and confirm `/dashboard` loads counts.
+5. Create a stage, a class under it, and an occasion. Edit each once; verify Arabic success messages.
+6. Try deleting a stage that has a hymn → expect a clear Arabic error (FK restrict).
+7. Create a hymn with Coptic, transliteration and Arabic text. Confirm LTR/RTL directions and the Coptic font.
+8. Upload a valid MP3 → watch progress reach 100%, then play the preview.
+9. Try uploading a `.txt` file and a file over 25 MiB → expect Arabic errors and no object created.
+10. Replace the audio, save, reopen the editor → new audio plays; old object is gone from Storage.
+11. Remove the audio, save → `audio_path` is empty and the object is removed.
+12. Publish the hymn; confirm the list shows “منشور” and the toggle hides it again.
+13. Search by title, filter by stage and occasion, and paginate with more than 10 hymns.
+14. Delete a hymn → row and audio object are both removed after confirmation.
+15. Sign in to the **mobile app** as the normal user → hymns tile remains a placeholder (Phase 3 not built).
+16. With the normal user's JWT (for example via `supabase-js`), confirm: can read occasions, can read published hymns, cannot read a draft, cannot insert/update/delete, can read audio, cannot upload/replace/delete audio.
+17. Confirm a signed-out visitor can read nothing from `occasions`, `hymns` or `hymn-audio`.
+18. Confirm the deleted/replaced audio paths no longer resolve and that signed URLs expire after one hour.
+
+---
+
+## 7. Handoff summary
+
+- **Phase 2 is complete in code**: schema, RLS, private Storage, admin CRUD, hymn editor, upload flow, tests and docs.
+- **Phase 3 is untouched**: no mobile hymn library, player, or shared mobile models were added.
+- **Before release**, run the live smoke-test checklist in §6 and `supabase test db` on a Docker-capable machine.
+- Natural next work: mobile hymn list/player (Phase 3), broader curriculum visibility, FCM notifications, password reset, and CI with a real Supabase stack.

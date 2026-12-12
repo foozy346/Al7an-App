@@ -1,6 +1,6 @@
 # Al7an App — ألحان
 
-Arabic-first (RTL) platform for the deacons' school of **Saint George Roman Church, Nazlet Hanna**. Phase 1 delivers the foundation: a Flutter mobile app, a Next.js admin dashboard, and a Supabase backend with row-level security.
+Arabic-first (RTL) platform for the deacons' school of **Saint George Roman Church, Nazlet Hanna**. Phase 1 delivered the foundation (Flutter mobile app, Next.js admin dashboard, Supabase backend with row-level security). Phase 2 adds complete content administration: stages, classes, occasions, hymns with three-column text, and private hymn audio storage. The mobile hymn library/player remains Phase 3.
 
 ---
 
@@ -16,7 +16,7 @@ Arabic-first (RTL) platform for the deacons' school of **Saint George Roman Chur
 - [Testing](#testing)
 - [Security model (RLS)](#security-model-rls)
 - [Project structure](#project-structure)
-- [Phase 1 scope and limitations](#phase-1-scope-and-limitations)
+- [Current scope and limitations](#current-scope-and-limitations)
 - [Troubleshooting](#troubleshooting)
 
 ---
@@ -65,11 +65,16 @@ Both clients sign in with **email + password** against the same Supabase Auth pr
    supabase db push
    ```
 
-   Or run the three files in `supabase/migrations/` in order from the SQL editor:
+   Or run the six files in `supabase/migrations/` in order from the SQL editor:
 
    1. `20261211000000_core_schema.sql`
    2. `20261211000100_auth_helpers.sql`
    3. `20261211000200_rls.sql`
+   4. `20261211000300_phase2_content_schema.sql`
+   5. `20261211000400_phase2_content_rls.sql`
+   6. `20261211000500_phase2_hymn_audio_storage.sql`
+
+   The last migration creates the private `hymn-audio` Storage bucket. Storage policies live on `storage.objects`, so the migration needs permission to manage Storage (the Supabase SQL editor and `supabase db push` both have it).
 
 4. Confirm email sign-in is enabled under **Authentication → Providers → Email**. For demo accounts, either disable email confirmation or confirm the addresses manually.
 
@@ -87,14 +92,24 @@ supabase db reset          # applies migrations + optional seed
 - `profiles` — one row per `auth.users` row, created automatically by `handle_new_user()`. Holds `role`, `full_name`, `email`, `phone`, `avatar_url`.
 - `stages` — curriculum stages (`name_ar`, `sort_order`, `is_active`, `owner_id`).
 - `classes` — classes attached to a stage (`stage_id`, `name_ar`, `teacher_name`, schedule fields, `owner_id`).
+- `occasions` — liturgical occasions (`name`, `type` = `annual | fasting | joyful | holy_week | feast`, `sort_order`).
+- `hymns` — a hymn belongs to a stage and may optionally belong to an occasion. Holds `title`, `audio_path` (object path in `hymn-audio`), three text columns (`coptic_text`, `transliteration`, `arabic_text`), `sort_order`, and `is_published` (default `false`). Deleting a stage with hymns is blocked; deleting an occasion leaves its hymns with `occasion_id = null`.
 
-All three tables have `created_at` / `updated_at`; `updated_at` is maintained by triggers.
+All five tables have `created_at` / `updated_at`; `updated_at` is maintained by triggers.
+
+### Storage
+
+| Bucket | Visibility | Limit | Allowed types | Policies |
+| --- | --- | --- | --- | --- |
+| `hymn-audio` | Private | 25 MiB per file | `mp3`, `m4a`, `aac`, `wav` (MIME allowlist) | Admins upload/replace/delete; any signed-in user can read objects. |
+
+The dashboard stores only the object path in `hymns.audio_path` and generates a one-hour signed URL when it needs a preview.
 
 ---
 
 ## 2. Demo accounts and roles
 
-Phase 1 has **no sign-up UI**. Create users from **Authentication → Users → Add user** in the Supabase dashboard (or admin API), then promote an account to admin.
+The project has **no sign-up UI**. Create users from **Authentication → Users → Add user** in the Supabase dashboard (or admin API), then promote an account to admin.
 
 ### Promote an existing account to admin
 
@@ -211,11 +226,28 @@ npm start
 - Arabic RTL sign-in screen with brand panel and clear Arabic validation and error messages.
 - Supabase browser client for sign-in and server client for protected pages.
 - Middleware refreshes the session, protects `/dashboard`, and prevents an admin from seeing `/no-access` (and vice versa).
-- Admin-only dashboard with live counts for stages, classes and profiles, account details, and sign-out.
+- Admin-only dashboard with live counts for stages, classes, occasions, hymns and profiles, account details, and sign-out.
 - `/no-access` screen for authenticated non-admin accounts.
 - Root `/` redirects to the correct destination based on role.
 
-All mutations (create/edit stages, classes, users) are intentionally deferred to Phase 2.
+### Content admin (Phase 2)
+
+Every page under `/dashboard` re-checks `profiles.role = 'admin'` on the server; the middleware is only a UX guard. Every mutation repeats that check in its server action, so a non-admin cannot bypass the UI.
+
+| Route | Purpose |
+| --- | --- |
+| `/dashboard/stages`, `/new`, `/[id]/edit` | List/create/edit stages. |
+| `/dashboard/classes`, `/new`, `/[id]/edit` | List/create/edit classes belonging to a stage. |
+| `/dashboard/occasions`, `/new`, `/[id]/edit` | List/create/edit liturgical occasions. |
+| `/dashboard/hymns` | Search by title, filter by stage and occasion, publish/unpublish, paginate (10 per page). |
+| `/dashboard/hymns/new`, `/[id]/edit` | Hymn editor with the three text columns and audio upload. |
+| `POST /api/hymns/audio` | Admin-checked same-origin upload endpoint used by XHR to report progress. |
+
+- All forms use Zod schemas (`admin/src/lib/validation/content.ts`) and show Arabic field-level errors plus Arabic success/error messages.
+- Destructive actions go through a confirmation dialog that names the item.
+- The hymn editor lays out Coptic and transliteration left-to-right and Arabic right-to-left. Coptic uses **Noto Sans Coptic** (SIL OFL), served locally from `admin/public/fonts/`. To swap the font, replace the font file and update the `fontFamily` mapping in `tailwind.config.ts` / `globals.css`.
+- Audio upload shows percentage progress, then an in-page `<audio>` preview. Replacing or removing audio updates `audio_path`; saving the hymn deletes the previous object once it is no longer referenced. Deleting a hymn deletes its audio object.
+- No new environment variables are required: the dashboard uses the signed-in admin session for Storage and tables (no service-role key in the app).
 
 ---
 
@@ -230,11 +262,11 @@ All mutations (create/edit stages, classes, users) are intentionally deferred to
 | `SUPABASE_SERVICE_ROLE_KEY` | root `.env.example` only | No | Server-only admin tasks; never expose to mobile/browser. |
 | `SUPABASE_PROJECT_ID` | root `.env.example` only | No | CLI linking convenience. |
 | `SUPABASE_DB_PASSWORD` | root `.env.example` only | No | CLI/database administration. |
-| `FCM_PROJECT_ID` | root `.env.example` only | Phase 2 | Firebase Cloud Messaging project. |
-| `FCM_CLIENT_EMAIL` | root `.env.example` only | Phase 2 | FCM service account email. |
-| `FCM_PRIVATE_KEY` | root `.env.example` only | Phase 2 | FCM private key; server-side only. |
+| `FCM_PROJECT_ID` | root `.env.example` only | Deferred | Firebase Cloud Messaging project. |
+| `FCM_CLIENT_EMAIL` | root `.env.example` only | Deferred | FCM service account email. |
+| `FCM_PRIVATE_KEY` | root `.env.example` only | Deferred | FCM private key; server-side only. |
 
-Mobile uses `dart-define` first, then `.env`. Never commit real keys; `.env*` files are ignored, with the two example files whitelisted.
+Mobile uses `dart-define` first, then `.env`. Never commit real keys; `.env*` files are ignored, with the two example files whitelisted. **Phase 2 introduces no new variables**: hymn audio is uploaded through the admin's authenticated session, not a service-role key.
 
 ---
 
@@ -247,7 +279,9 @@ npm install
 npm run db:test
 ```
 
-The runner boots an in-memory Postgres (PGlite), applies the three migrations, creates a minimal `auth` shim, and runs `supabase/tests/database/001_rls.test.sql`. It currently proves **29 assertions**, including:
+The runner boots an in-memory Postgres (PGlite) with a minimal `storage` shim, applies all six migrations, creates a minimal `auth` shim, and runs both suites in `supabase/tests/database/`. It currently proves **61 assertions**:
+
+`001_rls.test.sql` (29) covers Phase 1:
 
 - unauthenticated access is denied;
 - a user can read/write only their own profile, stages and classes;
@@ -256,11 +290,21 @@ The runner boots an in-memory Postgres (PGlite), applies the three migrations, c
 - an admin can read/write every row and change roles;
 - class inserts require ownership of the parent stage for non-admins.
 
-With Docker available, run the same suite against the real stack:
+`002_content_rls.test.sql` (32) covers Phase 2:
+
+- a user reads every occasion but only published hymns;
+- a user cannot insert/update/delete occasions, hymns or audio objects;
+- an admin can read drafts and perform every occasion/hymn write;
+- `hymn-audio` is private, capped at 25 MiB, and accepts the documented audio MIME types;
+- an admin can upload, read, replace and delete audio, and cannot upload an unsupported extension.
+
+With Docker available, run the same suites against the real stack:
 
 ```bash
 supabase test db
 ```
+
+> The PGlite runner shims Storage. Real bucket behavior, signed URLs, and browser uploads must be smoke-tested against a live Supabase project; see `PROGRESS.md`.
 
 ### Mobile
 
@@ -293,25 +337,38 @@ npm test
 npm run build
 ```
 
-Vitest + Testing Library cover admin sign-in redirect to `/dashboard`, non-admin redirect to `/no-access`, validation, invalid credentials, profile-load failure, and role-to-path mapping.
+Vitest + Testing Library cover 5 files / 32 tests: admin sign-in redirect to `/dashboard`, non-admin redirect to `/no-access`, invalid credentials, profile-load failure, role-to-path mapping, Zod validation for stages/classes/occasions/hymns, hymn filter/pagination helpers, server actions (admin allowed; signed-in user and signed-out visitor rejected), and the hymn form (three text fields and directions, upload progress, preview, validation error, server error, and audio removal).
 
 ---
 
 ## Security model (RLS)
 
-RLS is enabled on `profiles`, `stages` and `classes`.
+RLS is enabled on `profiles`, `stages`, `classes`, `occasions` and `hymns`; Storage policies protect `storage.objects` for `hymn-audio`.
+
+**Phase 1 tables**
 
 - **Anonymous** users have no table access.
 - **Authenticated users** can `select`/`insert`/`update`/`delete` only rows they own (`profiles.id = auth.uid()`, `stages.owner_id = auth.uid()`, `classes.owner_id = auth.uid()`).
-- **Admins** (`profiles.role = 'admin'`) bypass ownership checks for all three tables.
+- **Admins** (`profiles.role = 'admin'`) bypass ownership checks for all Phase 1 tables.
 - Profile inserts must be self-owned with `role = 'user'` unless the caller is an admin.
 - Profile updates keep `role = 'user'` for non-admins; a trigger and the RLS `WITH CHECK` both block self-promotion.
 - Class inserts by non-admins additionally require ownership of the parent stage.
+
+**Phase 2 content**
+
+- **Signed-in users** can read every occasion, but only hymns where `is_published = true`.
+- Signed-in users cannot insert, update or delete occasions or hymns.
+- **Admins** have full read/write access to both tables (including drafts).
+- Any signed-in user can read objects in `hymn-audio`, but only admins can insert, update/replace or delete them, and object names must end in `mp3`, `m4a`, `aac` or `wav`.
+- The bucket is private, so reads use short-lived signed URLs. Hymn metadata visibility is still governed by `is_published`; the audio policies do not publish drafts by themselves.
+
+**Shared helpers**
+
 - `is_admin()` is `security definer` with a fixed `search_path` to read the caller's role without RLS recursion.
 - `handle_new_user()` is `security definer` and only creates profiles for the row being inserted.
-- The admin dashboard reads aggregate counts through the admin's own session, so RLS is exercised in production.
+- The admin dashboard reads counts and content through the admin's own session, so RLS is exercised in production.
 
-> Phase 1 deliberately keeps stages/classes owner-scoped. Shared curriculum visibility for all authenticated users is a documented Phase 2 change.
+> Phase 1 deliberately keeps stages/classes owner-scoped. Shared curriculum visibility for all authenticated users remains deferred.
 
 ---
 
@@ -320,14 +377,17 @@ RLS is enabled on `profiles`, `stages` and `classes`.
 ```text
 Al7an App/
 ├── admin/                     # Next.js 15 admin dashboard
-│   ├── public/fonts/          # Tajawal font files
-│   ├── src/app/               # App Router pages (login, dashboard, no-access, signout)
-│   ├── src/components/        # Sign-in form + tests
-│   ├── src/lib/auth/          # Role → path mapping
+│   ├── public/fonts/          # Tajawal + Noto Sans Coptic (OFL)
+│   ├── src/app/api/hymns/     # Admin-checked audio upload endpoint
+│   ├── src/app/dashboard/     # Stages, classes, occasions, hymns CRUD
+│   ├── src/components/admin/  # Forms, delete confirm, publish toggle, upload field
+│   ├── src/lib/actions/       # Server actions (admin re-check + Zod)
+│   ├── src/lib/auth/          # Role → path mapping + server admin guard
 │   ├── src/lib/supabase/      # Browser and server clients
+│   ├── src/lib/validation/    # Zod content schemas
 │   ├── src/middleware.ts      # Session refresh + route guards
 │   └── vitest.config.ts
-├── mobile/                    # Flutter app
+├── mobile/                    # Flutter app (Phase 3 hymn library not started)
 │   ├── assets/fonts/          # Tajawal
 │   ├── lib/core/              # config, router, theme, shared widgets
 │   ├── lib/features/auth/     # repository, controller, sign-in screen
@@ -336,8 +396,8 @@ Al7an App/
 │   └── test/                  # routing and home widget tests
 ├── supabase/
 │   ├── config.toml
-│   ├── migrations/            # schema → auth helpers → RLS
-│   └── tests/                 # pgTAP suite + PGlite runner
+│   ├── migrations/            # core schema → auth helpers → RLS → content + storage
+│   └── tests/                 # pgTAP suites (Phase 1 + Phase 2) + PGlite runner
 ├── .env.example
 ├── PROGRESS.md                # living handoff / checklist
 └── package.json               # root helper scripts (db + admin passthrough)
@@ -345,14 +405,14 @@ Al7an App/
 
 ---
 
-## Phase 1 scope and limitations
+## Current scope and limitations
 
 - **No sign-up UI.** Accounts are provisioned by an administrator.
-- **No content CRUD yet.** Tiles and dashboard cards open placeholders; data models exist for stages/classes.
+- **Phase 2 is web-admin only.** The mobile app still shows placeholders for hymns; the mobile hymn library/player is Phase 3.
 - **Owner-scoped curriculum.** Shared readability for all authenticated users is deferred.
-- **No FCM.** Firebase Cloud Messaging, notifications, and deep links are Phase 2. Variables are documented and reserved.
-- **No file storage usage yet.** Supabase Storage is configured but unused in Phase 1.
-- **No password reset screen.** Use Supabase Auth emails/dashboard until Phase 2.
+- **No FCM.** Firebase Cloud Messaging, notifications, and deep links remain deferred. Variables are documented and reserved.
+- **No password reset screen.** Use Supabase Auth emails/dashboard.
+- **Manual content seeding.** A fresh database has no occasions or hymns until an admin creates them; there is no seed data.
 - The admin dashboard is web-only; the mobile admin screen is a status shell.
 
 ---
@@ -366,4 +426,7 @@ Al7an App/
 | Web sign-in succeeds but `/dashboard` bounces to `/login` | Check that cookies are enabled, the middleware is running, and `NEXT_PUBLIC_*` values are present at build/run time. |
 | A non-admin sees `/no-access` | Expected. Promote the account to `admin` using the transaction in [Demo accounts](#2-demo-accounts-and-roles). |
 | `npm run db:test` fails to load PGlite | Run `npm install` at the repository root; Node 20+ is required. |
+| Audio upload says “تعذر رفع الملف الصوتي” | Confirm migrations through `20261211000500…` ran, the `hymn-audio` bucket exists, and the signed-in account is `admin`. |
+| Audio preview does not play | The bucket is private; previews use a one-hour signed URL. Save the hymn and reopen the editor, or check the browser console for a Storage error. |
+| Hymn list shows no rows after adding content | Drafts are visible only to admins. Check the publish toggle and any active stage/occasion filters. |
 | Flutter analyze complains about generated l10n | Run `flutter gen-l10n` (or `flutter pub get`) before analyzing. |
