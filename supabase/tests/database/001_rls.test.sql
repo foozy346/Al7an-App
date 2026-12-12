@@ -108,13 +108,13 @@ select is_empty(
 
 select is(
   (select count(*) from public.stages),
-  1::bigint,
-  'user reads only their own stage'
+  3::bigint,
+  'user reads every stage so the library filters can show stage names'
 );
 
-select is_empty(
+select isnt_empty(
   $$ select 1 from public.stages where id = '10000000-0000-4000-8000-000000000002' $$,
-  'user cannot read another stage'
+  'user can read another stage name (the stage itself stays owner/admin writable)'
 );
 
 select is(
