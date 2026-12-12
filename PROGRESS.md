@@ -89,7 +89,7 @@
 - [x] Root `.env.example` with all environment variables.
 - [x] Root `package.json` helper scripts (`db:test`, `mobile:*`, `admin:*`).
 - [x] Root `README.md` with setup, env vars, test commands and scope notes.
-- [x] `git init` + baseline commit (`9d005f8 chore: baseline Phase 1 foundation`).
+- [x] `git init` + baseline commit (`5415ff1 chore: baseline Phase 1 foundation`).
 
 ### Supabase
 
@@ -178,11 +178,14 @@
 
 | Step | Commit |
 | --- | --- |
-| Baseline Phase 1 | `9d005f8 chore: baseline Phase 1 foundation` |
-| Item 1 — database | `6d5d457 feat(db): add occasions, hymns, and hymn audio storage` |
-| Item 2 — admin dashboard | `ec072a8 feat(admin): add Arabic content admin for stages, classes, occasions, and hymns` |
-| Item 3 — no mobile changes | Verified: `git diff 9d005f8 -- mobile` is empty. |
-| Item 4 — docs | This file + README updates (see `git log`). |
+| Baseline Phase 1 | `5415ff1 chore: baseline Phase 1 foundation` |
+| Item 1 — database | `e7cdf08 feat(db): add occasions, hymns, and hymn audio storage` |
+| Item 2 — admin dashboard | `a552d23 feat(admin): add Arabic content admin for stages, classes, occasions, and hymns` |
+| Item 3 — no mobile changes | Verified: `git diff 5415ff1 -- mobile` is empty. |
+| Item 4 — docs | `4d12783 docs: document Phase 2 content admin, storage, tests, and handoff` |
+| Live Supabase + tooling | `4fd274d chore: add Supabase skills, CLI, and LF line endings` |
+| DB hardening | `bf28d5b feat(db): harden function privileges, anonymous access, and RLS plans` |
+| Live setup docs | `da9bf95 docs: record live Supabase setup and Phase 3 readiness` |
 
 ---
 
