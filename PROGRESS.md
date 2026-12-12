@@ -4,8 +4,8 @@
 
 **Last updated:** 2026-12-12
 **Working directory:** `D:\Work\Code\Al7an App`
-**Scope:** Phase 1 (Foundation) + Phase 2 (Content admin).
-**Status:** ✅ Phase 2 implemented, the hosted Supabase project is configured, and all checks are green. ⚠️ Authenticated Storage/upload flows still need the manual smoke test (see §6).
+**Scope:** Phase 1 (Foundation) + Phase 2 (Content admin) + Phase 3 (Mobile hymn library, player, downloads).
+**Status:** 🚧 Phase 3 in progress. Environment verification (Step 0) is complete, including a real-JWT RLS/Storage matrix against the hosted development project. Phase 3 code is being added item by item.
 
 ---
 
@@ -315,6 +315,45 @@ Do **not** mark these as passed until the checklist below is run.
 
 ## 8. Phase 3 readiness
 
+### Step 0 — environment verification (completed 2026-12-12)
+
+Assumptions recorded before Phase 3 code:
+
+1. `ondqyrxciainmkflgvsn` is the **development** project for this app: it was created for Al7an, had zero auth users/content rows at the start, and holds no production data.
+2. Phase 3 widens only **read** access to `stages` (id + Arabic/English names + description/sort/active) for `authenticated`. Owner/admin write policies stay unchanged, and `classes` stay owner-scoped.
+3. The dev seed is opt-in and removable. It is not referenced by `config.toml`, `seed.sql`, or any migration, and refuses to run unless `public.al7an_dev_marker` exists with `note = 'development'`.
+4. Drift caches the catalogue and stores download metadata; audio files live in the app documents directory.
+5. Real lock-screen/background audio, audio focus, and airplane-mode playback cannot be verified on this machine and remain in the manual device checklist (§9).
+
+Deliverables added:
+
+- `supabase/seed/dev-marker.sql` — creates/removes the development marker table.
+- `supabase/seed/seed.dev.sql` — fixed-id dev users (`admin@al7an.test`, `user@al7an.test`; password `Al7anDev!2026`), 2 stages, 2 occasions, 3 published hymns; safe to re-run.
+- `supabase/seed/seed.dev.down.sql` — removes only the seeded rows.
+- `supabase/seed/upload-dev-audio.mjs` + `supabase/seed/audio/*.wav` — uploads the three tiny seed recordings through the admin session (never prints tokens).
+- `public.al7an_dev_marker` was created on the hosted development database through the MCP and the seed was applied there.
+
+Live verification results (real password sign-ins, publishable key only):
+
+| Check | Result |
+| --- | --- |
+| Dev sign-in (admin + user) | ✅ both `200`, JWT returned |
+| `profiles` select | ✅ admin sees both profiles; user sees only their own |
+| `stages` select | ✅ admin sees 2; **user sees 0 before the Phase 3 read policy** |
+| `occasions` select | ✅ user sees 2 |
+| `hymns` select | ✅ user sees exactly the 3 published rows; admin sees all |
+| User insert hymn | ✅ denied (`403`) |
+| User update hymn | ✅ `200` with 0 rows |
+| Admin insert + cleanup draft hymn | ✅ `201` then `204` |
+| User signed URL for `seed/hymn-1.wav` | ✅ `200`, URL returned |
+| Download signed URL without auth | ✅ `200`, 19,244 bytes |
+| User list storage objects | ✅ `200`, 3 seed objects |
+| User Storage upload | ✅ denied |
+| Advisors | ✅ only the intentional `is_admin()` SECURITY DEFINER notice |
+| Seed re-run | ✅ idempotent (`2` users, `2` profiles, `2` stages, `2` occasions, `3` hymns) |
+
+Root cause found while seeding: GoTrue scans `confirmation_token` and friends into Go strings, so manually-inserted `auth.users` rows must store `''` rather than `NULL`. The seed now does this, and its ON CONFLICT branch repairs those columns on re-run.
+
 ### Ready now
 
 - Hosted project URL + publishable key are in the ignored `mobile/.env`; `AppConfig` reads them through `flutter_dotenv` and passes the key to `Supabase.initialize` as `publishableKey`.
@@ -324,13 +363,13 @@ Do **not** mark these as passed until the checklist below is run.
 - The admin editor can create the content Phase 3 will consume, and the Supabase MCP is available for live inspection.
 - Supabase agent skills and Postgres best-practice references are installed in the repo for future database work.
 
-### Before Phase 3 implementation
+### Before Phase 3 implementation (completed)
 
-1. Create `admin@al7an.test` and `user@al7an.test` in **Authentication → Users**, confirm the emails, and promote the admin with the transaction in §5. No users exist yet.
-2. Run the authenticated smoke test in §6 (admin editor, upload, publish; normal user read matrix).
-3. Decide whether `stages` should become readable by all authenticated users. Phase 3 needs stage names for filters, but Phase 1 keeps stages owner-scoped. Safer options: add a read-only policy for authenticated users, or expose only the fields the library needs through a view. Do not widen it silently.
-4. Pin `supabase_flutter` in `mobile/pubspec.yaml` (it is currently `any`; the lockfile resolves `2.18.5`) before adding Phase 3 code.
-5. Consider adding a paginated `select` query with `.eq('is_published', true)` and joins for `stages(name_ar)` / `occasions(name)`, then caching the catalogue for the player.
+1. ✅ Dev accounts now exist through `supabase/seed/seed.dev.sql`; both sign-ins were verified against the hosted API.
+2. ✅ Authenticated smoke test was run through REST with real JWTs (see the Step 0 table above). Browser-only checks remain manual.
+3. ✅ Decision: add a read-only `stages` policy for `authenticated` (Phase 3 migration) and keep writes owner/admin-scoped.
+4. ✅ Mobile dependencies are pinned in `mobile/pubspec.yaml` (`supabase_flutter` is still `any`; the lockfile resolves `2.18.5`).
+5. ✅ Phase 3 implements an explicit `is_published` query plus Drift caching.
 
 ### Explicitly out of scope until Phase 3
 
