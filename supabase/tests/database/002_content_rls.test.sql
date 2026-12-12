@@ -13,7 +13,7 @@ begin;
 
 create extension if not exists pgtap with schema public;
 
-select plan(32);
+select plan(35);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as the database owner, which bypasses RLS)
@@ -344,6 +344,24 @@ select throws_ok(
 );
 
 reset role;
+
+-- ---------------------------------------------------------------------------
+-- Privilege hardening: anonymous role cannot reach content tables at all
+-- ---------------------------------------------------------------------------
+select ok(
+  not has_table_privilege('anon', 'public.occasions', 'select'),
+  'anon has no select privilege on occasions'
+);
+
+select ok(
+  not has_table_privilege('anon', 'public.hymns', 'select'),
+  'anon has no select privilege on hymns'
+);
+
+select ok(
+  has_table_privilege('authenticated', 'public.hymns', 'select'),
+  'authenticated keeps select privilege on hymns'
+);
 
 select * from finish();
 rollback;
