@@ -65,7 +65,7 @@ Both clients sign in with **email + password** against the same Supabase Auth pr
    supabase db push
    ```
 
-   Or run the six files in `supabase/migrations/` in order from the SQL editor:
+   Or run the files in `supabase/migrations/` in order from the SQL editor:
 
    1. `20261211000000_core_schema.sql`
    2. `20261211000100_auth_helpers.sql`
@@ -73,8 +73,11 @@ Both clients sign in with **email + password** against the same Supabase Auth pr
    4. `20261211000300_phase2_content_schema.sql`
    5. `20261211000400_phase2_content_rls.sql`
    6. `20261211000500_phase2_hymn_audio_storage.sql`
+   7. `20261212000600_phase2_security_hardening.sql`
+   8. `20261212000700_phase2_revoke_anon_tables.sql`
+   9. `20261212000800_phase2_rls_initplan.sql`
 
-   The last migration creates the private `hymn-audio` Storage bucket. Storage policies live on `storage.objects`, so the migration needs permission to manage Storage (the Supabase SQL editor and `supabase db push` both have it).
+   Migration 6 creates the private `hymn-audio` Storage bucket. Storage policies live on `storage.objects`, so it needs permission to manage Storage (the Supabase SQL editor and `supabase db push` both have it). Migrations 7–9 harden function privileges, revoke anonymous table access, and make RLS policies use initplans for better query plans.
 
 4. Confirm email sign-in is enabled under **Authentication → Providers → Email**. For demo accounts, either disable email confirmation or confirm the addresses manually.
 
@@ -279,7 +282,7 @@ npm install
 npm run db:test
 ```
 
-The runner boots an in-memory Postgres (PGlite) with a minimal `storage` shim, applies all six migrations, creates a minimal `auth` shim, and runs both suites in `supabase/tests/database/`. It currently proves **61 assertions**:
+The runner boots an in-memory Postgres (PGlite) with a minimal `storage` shim, applies every migration, creates a minimal `auth` shim, and runs both suites in `supabase/tests/database/`. It currently proves **64 assertions**:
 
 `001_rls.test.sql` (29) covers Phase 1:
 
@@ -290,13 +293,14 @@ The runner boots an in-memory Postgres (PGlite) with a minimal `storage` shim, a
 - an admin can read/write every row and change roles;
 - class inserts require ownership of the parent stage for non-admins.
 
-`002_content_rls.test.sql` (32) covers Phase 2:
+`002_content_rls.test.sql` (35) covers Phase 2:
 
 - a user reads every occasion but only published hymns;
 - a user cannot insert/update/delete occasions, hymns or audio objects;
 - an admin can read drafts and perform every occasion/hymn write;
 - `hymn-audio` is private, capped at 25 MiB, and accepts the documented audio MIME types;
-- an admin can upload, read, replace and delete audio, and cannot upload an unsupported extension.
+- an admin can upload, read, replace and delete audio, and cannot upload an unsupported extension;
+- `anon` has no table privileges, while `authenticated` keeps its content grants.
 
 With Docker available, run the same suites against the real stack:
 
@@ -347,7 +351,7 @@ RLS is enabled on `profiles`, `stages`, `classes`, `occasions` and `hymns`; Stor
 
 **Phase 1 tables**
 
-- **Anonymous** users have no table access.
+- **Anonymous** users have no table grants and no policies, so unauthenticated requests fail at the privilege check.
 - **Authenticated users** can `select`/`insert`/`update`/`delete` only rows they own (`profiles.id = auth.uid()`, `stages.owner_id = auth.uid()`, `classes.owner_id = auth.uid()`).
 - **Admins** (`profiles.role = 'admin'`) bypass ownership checks for all Phase 1 tables.
 - Profile inserts must be self-owned with `role = 'user'` unless the caller is an admin.
@@ -364,7 +368,7 @@ RLS is enabled on `profiles`, `stages`, `classes`, `occasions` and `hymns`; Stor
 
 **Shared helpers**
 
-- `is_admin()` is `security definer` with a fixed `search_path` to read the caller's role without RLS recursion.
+- `is_admin()` is `security definer` with a fixed `search_path` to read the caller's role without RLS recursion. Policies wrap it and `auth.uid()` in scalar subqueries so each is evaluated once per statement rather than once per row.
 - `handle_new_user()` is `security definer` and only creates profiles for the row being inserted.
 - The admin dashboard reads counts and content through the admin's own session, so RLS is exercised in production.
 
@@ -426,7 +430,7 @@ Al7an App/
 | Web sign-in succeeds but `/dashboard` bounces to `/login` | Check that cookies are enabled, the middleware is running, and `NEXT_PUBLIC_*` values are present at build/run time. |
 | A non-admin sees `/no-access` | Expected. Promote the account to `admin` using the transaction in [Demo accounts](#2-demo-accounts-and-roles). |
 | `npm run db:test` fails to load PGlite | Run `npm install` at the repository root; Node 20+ is required. |
-| Audio upload says “تعذر رفع الملف الصوتي” | Confirm migrations through `20261211000500…` ran, the `hymn-audio` bucket exists, and the signed-in account is `admin`. |
+| Audio upload says “تعذر رفع الملف الصوتي” | Confirm migrations through `20261212000800…` ran, the `hymn-audio` bucket exists, and the signed-in account is `admin`. |
 | Audio preview does not play | The bucket is private; previews use a one-hour signed URL. Save the hymn and reopen the editor, or check the browser console for a Storage error. |
 | Hymn list shows no rows after adding content | Drafts are visible only to admins. Check the publish toggle and any active stage/occasion filters. |
 | Flutter analyze complains about generated l10n | Run `flutter gen-l10n` (or `flutter pub get`) before analyzing. |

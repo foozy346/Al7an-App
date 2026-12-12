@@ -5,7 +5,7 @@
 **Last updated:** 2026-12-12
 **Working directory:** `D:\Work\Code\Al7an App`
 **Scope:** Phase 1 (Foundation) + Phase 2 (Content admin).
-**Status:** ✅ Phase 2 implemented and all locally available checks are green. ⚠️ Live Supabase Storage/auth flows are **unverified** on this machine (see §6).
+**Status:** ✅ Phase 2 implemented, the hosted Supabase project is configured, and all checks are green. ⚠️ Authenticated Storage/upload flows still need the manual smoke test (see §6).
 
 ---
 
@@ -58,11 +58,25 @@
 | Git | Installed (`2.56.1.2`, `C:\Program Files\Git\cmd`). |
 | Flutter SDK | **Installed and verified**: `3.50.3` stable at `D:\tools\flutter`. Bundled Dart `3.14.3`. |
 | Flutter dependency | `material_ui 1.13.0` (Flutter 3.47+ moved Material out of `package:flutter/material.dart`). |
-| Supabase CLI / Docker | Not installed; Docker/WSL unavailable. |
+| Supabase CLI / Docker | Supabase CLI installed as root `devDependency` (`npx supabase`); Docker/WSL unavailable. |
+| Supabase MCP | ✅ Connected to the hosted project with OAuth (`opencode mcp list` → `✓ supabase connected`). |
+| Agent skills | ✅ `supabase` and `supabase-postgres-best-practices` installed under `.agents/skills/` (pinned in `skills-lock.json`). |
 | pgTAP runner | Fallback: PGlite + `@electric-sql/pglite-pgtap` via `npm run db:test`. Includes a Storage shim. |
 | Tesseract OCR | Installed at `C:\Program Files\Tesseract-OCR`; Arabic data in `D:\tools\tessdata`. |
 
 > On this machine, prepend `C:\Program Files\Git\cmd` to `PATH` before running Flutter commands, otherwise the SDK cannot determine its engine version.
+
+### Live Supabase project (configured 2026-12-12)
+
+| Item | Value |
+| --- | --- |
+| Project URL | `https://ondqyrxciainmkflgvsn.supabase.co` |
+| Migrations | 9 applied through `20261212000800_phase2_rls_initplan.sql` |
+| Tables | `profiles`, `stages`, `classes`, `occasions`, `hymns` (RLS on) |
+| Storage | private `hymn-audio` bucket, 25 MiB, audio MIME allowlist |
+| Public env | `mobile/.env` + `admin/.env.local` hold the URL and publishable key (both ignored by Git) |
+| MCP | `supabase` remote server authenticated and connected |
+| Not stored locally | service-role key and database password (not needed by either client; add them from the dashboard only if CLI admin work requires them) |
 
 ---
 
@@ -86,11 +100,19 @@
 - [x] Phase 2 migration: `occasion_type`, `occasions`, `hymns`, indexes, `updated_at` triggers.
 - [x] Phase 2 migration: RLS for occasions/hymns (admin full; users read occasions + published hymns only; no user writes).
 - [x] Phase 2 migration: private `hymn-audio` bucket (25 MiB, audio MIME allowlist, admin write/delete, authenticated read).
-- [x] pgTAP suite: 29 Phase 1 assertions + 32 Phase 2 assertions.
+- [x] Security hardening migration: pin `search_path`, revoke RPC access from trigger helpers, keep `is_admin()` callable by `authenticated`.
+- [x] Privilege hardening migration: `anon` has no table grants; `authenticated` keeps content CRUD.
+- [x] RLS initplan migration: policies wrap `auth.uid()` / `is_admin()` in scalar subqueries.
+- [x] pgTAP suite: 29 Phase 1 assertions + 35 Phase 2 assertions.
 - [x] PGlite runner `supabase/tests/run-pgtap.mjs` (with Storage shim) for Docker-less test execution.
 - [x] `supabase/seed.sql` placeholder + docs.
-- [x] **DB tests pass** via `npm run db:test` (61/61).
+- [x] **DB tests pass** via `npm run db:test` (64/64).
+- [x] Apply all 9 migrations to the hosted project through the Supabase MCP.
+- [x] Populate the ignored public env files for mobile and admin with the live URL + publishable key.
+- [x] Authenticate the Supabase MCP server and install the Supabase agent skills.
+- [x] Verify the live project: tables and RLS exist, bucket settings match, advisors are clean apart from the intentional `is_admin()` warning, anonymous REST reads are denied.
 - [ ] Re-run with a real Supabase CLI/Docker stack (`supabase test db`) when available.
+- [ ] Run the authenticated live smoke test in §6 (needs an admin account and a browser session).
 
 ### Mobile (Flutter)
 
@@ -170,7 +192,7 @@
 
 | Step | Command | Result |
 | --- | --- | --- |
-| Supabase RLS | `npm run db:test` | ✅ 61/61 pgTAP assertions (`001` 29/29, `002` 32/32) via PGlite |
+| Supabase RLS | `npm run db:test` | ✅ 64/64 pgTAP assertions (`001` 29/29, `002` 35/35) via PGlite |
 | Mobile format | `dart format --set-exit-if-changed .` | ✅ 23 files checked, 0 changed |
 | Mobile analyze | `flutter analyze` | ✅ No issues found |
 | Mobile tests | `flutter test` | ✅ 12/12 tests passed (2 files) |
@@ -178,7 +200,9 @@
 | Admin format | `npm run format:check` | ✅ All matched files use Prettier |
 | Admin lint | `npm run lint` | ✅ ESLint clean |
 | Admin tests | `npm test` | ✅ 5 files / 32 tests passed |
-| Admin build | `npm run build` | ✅ 20 routes + middleware (Next.js 15.5.29) |
+| Admin build | `npm run build` | ✅ 17 app routes + middleware (Next.js 15.5.29) |
+| Live project | Supabase MCP `list_migrations` / `get_issues` | ✅ 9 migrations applied; only the intentional `is_admin()` advisor remains |
+| Live API | `curl` with publishable key | ✅ `occasions` / `hymns` return HTTP 401 `42501` for `anon` |
 
 > `flutter build web` emits a non-fatal Wasm dry-run note on stderr. In a PowerShell pipeline with `2>&1` this can look like a tool error; redirecting to a log file confirms `EXITCODE=0`. Use `--no-wasm-dry-run` if the note is distracting.
 
@@ -196,10 +220,10 @@
 | Admin tests | `npm test` | ✅ 2 files / 8 tests passed |
 | Admin build | `npm run build` | ✅ 6 app routes + middleware |
 
-### pgTAP coverage (61)
+### pgTAP coverage (64)
 
 - **`001_rls.test.sql` (29):** unauthenticated denial; user isolation for `profiles`, `stages`, `classes`; cross-user update/delete denial; admin read/write/delete/create on Phase 1 tables; admin role changes and demotion; class parent-stage ownership.
-- **`002_content_rls.test.sql` (32):** user reads every occasion and only published hymns; user cannot read drafts or insert/update/delete hymns/occasions; user cannot upload/replace/delete audio; user can read audio objects; admin reads drafts, writes occasions/hymns, uploads/reads/replaces/deletes audio; bucket is private, 25 MiB, MP3/WAV MIME allowed; unsupported extension rejected.
+- **`002_content_rls.test.sql` (35):** user reads every occasion and only published hymns; user cannot read drafts or insert/update/delete hymns/occasions; user cannot upload/replace/delete audio; user can read audio objects; admin reads drafts, writes occasions/hymns, uploads/reads/replaces/deletes audio; bucket is private, 25 MiB, MP3/WAV MIME allowed; unsupported extension rejected; `anon` has no table privileges while `authenticated` keeps content grants.
 
 ### Vitest coverage (32)
 
@@ -212,7 +236,8 @@
 
 ## 5. Decisions and notes for the next agent
 
-- Migrations are intentionally split by layer: core schema → auth helpers → RLS → Phase 2 content schema → content RLS → Storage.
+- Migrations are intentionally split by layer: core schema → auth helpers → RLS → Phase 2 content schema → content RLS → Storage → security hardening → privilege hardening → RLS initplans.
+- The hosted project uses the same migration filenames as the repository; the remote `supabase_migrations.schema_migrations` history was reconciled so a future `supabase db push` will not replay them.
 - `handle_new_user()` is `security definer`; it sets a transaction-local `al7an.provisioning` flag so the role guard permits trusted admin bootstrap.
 - Non-admin users can update their own profile but **cannot** change `role` (guarded twice: trigger + RLS `WITH CHECK`).
 - Class inserts additionally require the parent stage to be owned by the caller unless the caller is an admin.
@@ -231,27 +256,31 @@
 - Audio uploads go through the admin's Supabase session; there is deliberately no service-role key in the Next.js app.
 - `audio_path` stores an object path (for example `hymns/<uuid>.mp3`), not a public URL. Previews use one-hour signed URLs.
 - Hymn form saves text and `audio_path` together. Uploading creates the object immediately; if the admin abandons the form, the object is orphaned until manually removed. Replacing/removing after a successful upload cleans up the previous object on save.
+- `anon` table grants were revoked in migration 7. Supabase's default grants would otherwise let unauthenticated requests reach the RLS layer; now they fail at the privilege check.
+- RLS policies use `(select auth.uid())` / `(select public.is_admin())` so the functions are evaluated once per statement. Keep that pattern in new policies.
+- The remaining security advisor warning is intentional: `public.is_admin()` is `security definer` and executable by `authenticated` because RLS policies call it. It only returns the caller's own admin flag.
+- Live keys are only in the ignored `mobile/.env` and `admin/.env.local`. Do not commit them; rotate the publishable key from the dashboard if either file is exposed.
 
 ---
 
 ## 6. Unverified items and manual smoke-test checklist
 
-These could **not** be verified on this machine because there is no Docker, Supabase CLI, or live Supabase project, and the model cannot perform a real browser sign-in:
+The hosted project exists, and its schema, migration history, RLS configuration, bucket settings, public API, and anonymous denial were verified through the Supabase MCP and REST. The following still need a real authenticated browser/app session; no demo admin account exists yet, and the model cannot complete a browser sign-in:
 
-1. Real `storage.buckets` / `storage.objects` policies and private-bucket behavior against hosted Supabase.
+1. Real `storage.objects` policy behavior for authenticated reads (bucket settings and policies are verified; upload/read/replace/delete with a real JWT are not).
 2. Real audio upload, 25 MiB enforcement, MIME allowlist enforcement, replace and delete.
 3. Real signed-URL generation and in-page `<audio>` playback.
-4. Real Postgres RLS (pgTAP ran on PGlite with a Storage shim).
+4. Real Postgres RLS for the `authenticated` role matrix (pgTAP ran on PGlite; anonymous denial was verified on the hosted API).
 5. Real admin sign-in/session cookies and server-action authentication.
 6. XHR upload progress against the live endpoint (Vitest uses a fake XHR).
 7. Cross-browser rendering of Noto Sans Coptic and the RTL/LTR three-column editor.
 
-Do **not** mark these as passed until the checklist below is run against a live project.
+Do **not** mark these as passed until the checklist below is run.
 
 ### Manual smoke-test checklist (live Supabase)
 
-1. Apply all six migrations with `supabase db push` (or the SQL editor).
-2. In **Storage**, confirm `hymn-audio` is **private**, 25 MiB, and lists the audio MIME types.
+1. The nine migrations are already applied. Confirm with `supabase migration list` or the SQL editor; do **not** re-run them.
+2. In **Storage**, confirm `hymn-audio` is **private**, 25 MiB, and lists the audio MIME types (already verified through SQL).
 3. Create/promote the demo admin (`admin@al7an.test`) and a normal user (`user@al7an.test`).
 4. Sign in to the admin dashboard as the admin and confirm `/dashboard` loads counts.
 5. Create a stage, a class under it, and an occasion. Edit each once; verify Arabic success messages.
@@ -274,6 +303,34 @@ Do **not** mark these as passed until the checklist below is run against a live 
 ## 7. Handoff summary
 
 - **Phase 2 is complete in code**: schema, RLS, private Storage, admin CRUD, hymn editor, upload flow, tests and docs.
+- **Hosted Supabase is configured**: 9 migrations applied, private bucket created, public env files populated, MCP authenticated, and anonymous table access denied. Advisors are clean except the intentional `is_admin()` SECURITY DEFINER warning.
 - **Phase 3 is untouched**: no mobile hymn library, player, or shared mobile models were added.
 - **Before release**, run the live smoke-test checklist in §6 and `supabase test db` on a Docker-capable machine.
 - Natural next work: mobile hymn list/player (Phase 3), broader curriculum visibility, FCM notifications, password reset, and CI with a real Supabase stack.
+
+---
+
+## 8. Phase 3 readiness
+
+### Ready now
+
+- Hosted project URL + publishable key are in the ignored `mobile/.env`; `AppConfig` reads them through `flutter_dotenv` and passes the key to `Supabase.initialize` as `publishableKey`.
+- Admin URL + publishable key are in the ignored `admin/.env.local`.
+- `hymns` already has `title`, `stage_id`, `occasion_id`, three text columns, `audio_path`, `sort_order`, `is_published`, and indexes for listing.
+- RLS lets any signed-in user read published hymns and read objects in the private `hymn-audio` bucket; drafts stay admin-only.
+- The admin editor can create the content Phase 3 will consume, and the Supabase MCP is available for live inspection.
+- Supabase agent skills and Postgres best-practice references are installed in the repo for future database work.
+
+### Before Phase 3 implementation
+
+1. Create `admin@al7an.test` and `user@al7an.test` in **Authentication → Users**, confirm the emails, and promote the admin with the transaction in §5. No users exist yet.
+2. Run the authenticated smoke test in §6 (admin editor, upload, publish; normal user read matrix).
+3. Decide whether `stages` should become readable by all authenticated users. Phase 3 needs stage names for filters, but Phase 1 keeps stages owner-scoped. Safer options: add a read-only policy for authenticated users, or expose only the fields the library needs through a view. Do not widen it silently.
+4. Pin `supabase_flutter` in `mobile/pubspec.yaml` (it is currently `any`; the lockfile resolves `2.18.5`) before adding Phase 3 code.
+5. Consider adding a paginated `select` query with `.eq('is_published', true)` and joins for `stages(name_ar)` / `occasions(name)`, then caching the catalogue for the player.
+
+### Explicitly out of scope until Phase 3
+
+- Mobile hymn list, search/filter, player, audio caching, downloads, and playback state.
+- Anonymous/public hymn access. The mobile app requires sign-in today.
+- Any new service-role usage in the clients.
