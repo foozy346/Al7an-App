@@ -1,18 +1,16 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import Link from 'next/link';
 import {
   ArrowUpRight,
-  Church,
+  CalendarDays,
   GraduationCap,
   Layers,
-  LogOut,
-  Megaphone,
-  ShieldCheck,
+  Music2,
   Users,
 } from 'lucide-react';
 
-import type { Profile } from '@/lib/auth/profile';
-import { createClient } from '@/lib/supabase/server';
+import { PageHeader, PrimaryLink } from '@/components/admin/page-header';
+import { requireAdminPage } from '@/lib/auth/admin';
 
 export const metadata: Metadata = {
   title: 'لوحة الإدارة | ألحان',
@@ -26,31 +24,49 @@ type StatCard = {
   accent: string;
 };
 
+const contentLinks = [
+  {
+    href: '/dashboard/stages',
+    title: 'المراحل',
+    description: 'إضافة وتعديل المراحل الدراسية.',
+    icon: Layers,
+    accent: '#1d4e89',
+  },
+  {
+    href: '/dashboard/classes',
+    title: 'الفصول',
+    description: 'فصول تابعة لكل مرحلة.',
+    icon: GraduationCap,
+    accent: '#2a7f7a',
+  },
+  {
+    href: '/dashboard/occasions',
+    title: 'المناسبات',
+    description: 'المناسبات السنوية والصيام والأعياد.',
+    icon: CalendarDays,
+    accent: '#8a5a2b',
+  },
+  {
+    href: '/dashboard/hymns',
+    title: 'الألحان',
+    description: 'النصوص الثلاثة والتسجيلات الصوتية والنشر.',
+    icon: Music2,
+    accent: '#b65a3c',
+  },
+];
+
 export default async function DashboardPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, profile } = await requireAdminPage();
 
-  if (!user) {
-    redirect('/login');
-  }
-
-  const { data: profileData } = await supabase
-    .from('profiles')
-    .select('id, email, full_name, role')
-    .eq('id', user.id)
-    .maybeSingle();
-
-  const profile = profileData as Profile | null;
-
-  if (!profile || profile.role !== 'admin') {
-    redirect('/no-access');
-  }
-
-  const [stages, classes, users] = await Promise.all([
+  const [stages, classes, occasions, hymns, published, users] = await Promise.all([
     supabase.from('stages').select('id', { count: 'exact', head: true }),
     supabase.from('classes').select('id', { count: 'exact', head: true }),
+    supabase.from('occasions').select('id', { count: 'exact', head: true }),
+    supabase.from('hymns').select('id', { count: 'exact', head: true }),
+    supabase
+      .from('hymns')
+      .select('id', { count: 'exact', head: true })
+      .eq('is_published', true),
     supabase.from('profiles').select('id', { count: 'exact', head: true }),
   ]);
 
@@ -72,188 +88,133 @@ export default async function DashboardPage() {
       accent: '#2a7f7a',
     },
     {
+      label: 'المناسبات',
+      description: 'المناسبات الطقسية',
+      value: occasions.count ?? 0,
+      icon: CalendarDays,
+      accent: '#8a5a2b',
+    },
+    {
+      label: 'الألحان المنشورة',
+      description: `من أصل ${hymns.count ?? 0} لحناً`,
+      value: published.count ?? 0,
+      icon: Music2,
+      accent: '#b65a3c',
+    },
+    {
       label: 'المستخدمون',
-      description: 'الحسابات المسجلة في النظام',
+      description: 'الحسابات المسجلة',
       value: users.count ?? 0,
       icon: Users,
-      accent: '#8a5a2b',
+      accent: '#5b3f8c',
     },
   ];
 
   return (
-    <div className="min-h-dvh bg-cream">
-      <header className="bg-brand-gradient pb-16 text-white">
-        <div className="mx-auto max-w-6xl px-5 pt-6 sm:px-8">
-          <nav className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="flex size-11 items-center justify-center rounded-full border border-gold/50 bg-white/10">
-                <Church aria-hidden="true" className="size-5 text-gold" />
-              </span>
-              <div>
-                <p className="text-sm font-extrabold leading-4">كنيسة مارجرجس الروماني</p>
-                <p className="mt-1 text-[11px] font-medium text-white/65">
-                  مدرسة الشمامسة - نزلة حنا
-                </p>
-              </div>
-            </div>
+    <div className="space-y-6">
+      <section className="card-surface p-6 sm:p-8">
+        <PageHeader
+          eyebrow="نظرة عامة"
+          title={`أهلاً، ${displayName}`}
+          description="كل ما تحتاجه لإدارة محتوى الألحان من مكان واحد. ابدأ من قسم الألحان لإضافة نص جديد أو رفع تسجيل صوتي."
+          action={<PrimaryLink href="/dashboard/hymns/new">إضافة لحن جديد</PrimaryLink>}
+        />
 
-            <div className="flex items-center gap-3">
-              <span className="hidden items-center gap-2 rounded-full border border-gold/30 bg-gold/15 px-3 py-1.5 text-[11px] font-bold text-gold sm:inline-flex">
-                <ShieldCheck aria-hidden="true" className="size-3.5" />
-                مدير النظام
-              </span>
-              <form action="/auth/signout" method="post">
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white transition hover:bg-white/20"
-                >
-                  <LogOut aria-hidden="true" className="size-4" />
-                  تسجيل الخروج
-                </button>
-              </form>
-            </div>
-          </nav>
-
-          <div className="mt-12 max-w-2xl">
-            <p className="text-sm font-bold text-gold">لوحة الإدارة</p>
-            <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl">
-              أهلاً، {displayName}
-            </h1>
-            <p className="mt-4 text-sm leading-7 text-white/70">
-              نظرة سريعة على بيانات المدرسة. إدارة المراحل والفصول والحسابات ستكون متاحة
-              من هذه اللوحة في المرحلة القادمة.
-            </p>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto -mt-10 max-w-6xl px-5 pb-16 sm:px-8">
-        <section className="grid gap-4 sm:grid-cols-3">
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {stats.map((stat) => {
             const Icon = stat.icon;
             return (
-              <article key={stat.label} className="card-surface p-5">
+              <article
+                key={stat.label}
+                className="rounded-2xl border border-[#efe4d4] bg-[#fffcf7] p-4"
+              >
                 <div className="flex items-start justify-between">
                   <span
-                    className="flex size-11 items-center justify-center rounded-2xl"
-                    style={{
-                      backgroundColor: `${stat.accent}1f`,
-                      color: stat.accent,
-                    }}
+                    className="flex size-9 items-center justify-center rounded-xl"
+                    style={{ backgroundColor: `${stat.accent}1f`, color: stat.accent }}
                   >
-                    <Icon aria-hidden="true" className="size-5" />
+                    <Icon aria-hidden="true" className="size-4" />
                   </span>
-                  <span className="text-3xl font-extrabold tabular-nums text-ink">
+                  <span className="text-2xl font-extrabold tabular-nums text-ink">
                     {stat.value}
                   </span>
                 </div>
-                <h2 className="mt-5 text-base font-extrabold text-ink">{stat.label}</h2>
-                <p className="mt-1 text-xs leading-5 text-[#7b705c]">
+                <h2 className="mt-3 text-sm font-extrabold text-ink">{stat.label}</h2>
+                <p className="mt-1 text-[11px] leading-5 text-[#7b705c]">
                   {stat.description}
                 </p>
               </article>
             );
           })}
-        </section>
+        </div>
+      </section>
 
-        <section className="mt-8 grid gap-4 lg:grid-cols-3">
-          <div className="card-surface p-6 lg:col-span-2">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-ink">إدارة المحتوى</h2>
-              <span className="rounded-full bg-sand px-3 py-1 text-[11px] font-bold text-[#7b5a24]">
-                المرحلة الثانية
-              </span>
-            </div>
+      <section className="grid gap-4 lg:grid-cols-3">
+        <div className="card-surface p-6 lg:col-span-2">
+          <h2 className="text-lg font-extrabold text-ink">إدارة المحتوى</h2>
+          <p className="mt-1 text-xs leading-6 text-[#7b705c]">
+            كل عمليات الإضافة والتعديل والحذف تُتحقق من صلاحية المدير على الخادم.
+          </p>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              {[
-                {
-                  title: 'إدارة المراحل',
-                  description: 'إضافة وتعديل المراحل الدراسية.',
-                  icon: Layers,
-                  accent: '#1d4e89',
-                },
-                {
-                  title: 'إدارة الفصول',
-                  description: 'ربط الفصول بالمراحل والمستخدمين.',
-                  icon: GraduationCap,
-                  accent: '#2a7f7a',
-                },
-                {
-                  title: 'إدارة المستخدمين',
-                  description: 'مراجعة الحسابات وتحديد الصلاحيات.',
-                  icon: Users,
-                  accent: '#8a5a2b',
-                },
-                {
-                  title: 'الإعلانات',
-                  description: 'نشر إعلانات ورسائل لأبناء المدرسة.',
-                  icon: Megaphone,
-                  accent: '#b65a3c',
-                },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.title}
-                    className="flex items-start gap-3 rounded-2xl border border-[#efe4d4] bg-[#fffcf7] p-4"
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {contentLinks.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex items-start gap-3 rounded-2xl border border-[#efe4d4] bg-[#fffcf7] p-4 transition hover:border-navy/30 hover:bg-white"
+                >
+                  <span
+                    className="flex size-10 shrink-0 items-center justify-center rounded-xl"
+                    style={{ backgroundColor: `${item.accent}1f`, color: item.accent }}
                   >
-                    <span
-                      className="flex size-10 shrink-0 items-center justify-center rounded-xl"
-                      style={{
-                        backgroundColor: `${item.accent}1f`,
-                        color: item.accent,
-                      }}
-                    >
-                      <Icon aria-hidden="true" className="size-4.5" />
-                    </span>
-                    <div>
-                      <p className="flex items-center gap-1 text-sm font-extrabold text-ink">
-                        {item.title}
-                        <ArrowUpRight
-                          aria-hidden="true"
-                          className="size-3.5 text-[#a09884]"
-                        />
-                      </p>
-                      <p className="mt-1 text-xs leading-5 text-[#7b705c]">
-                        {item.description}
-                      </p>
-                    </div>
+                    <Icon aria-hidden="true" className="size-4.5" />
+                  </span>
+                  <div>
+                    <p className="flex items-center gap-1 text-sm font-extrabold text-ink">
+                      {item.title}
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="size-3.5 text-[#a09884]"
+                      />
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-[#7b705c]">
+                      {item.description}
+                    </p>
                   </div>
-                );
-              })}
-            </div>
+                </Link>
+              );
+            })}
           </div>
+        </div>
 
-          <aside className="card-surface flex flex-col p-6">
-            <h2 className="text-lg font-extrabold text-ink">بيانات الحساب</h2>
-            <dl className="mt-5 space-y-4 text-sm">
-              <div>
-                <dt className="text-xs font-bold text-[#9b927f]">الاسم</dt>
-                <dd className="mt-1 font-bold text-ink">{displayName}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-bold text-[#9b927f]">البريد الإلكتروني</dt>
-                <dd className="mt-1 break-all font-medium text-ink" dir="ltr">
-                  {profile.email}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-bold text-[#9b927f]">نوع الحساب</dt>
-                <dd className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-navy/10 px-3 py-1 text-xs font-bold text-navy">
-                  <ShieldCheck aria-hidden="true" className="size-3.5" />
-                  مدير النظام
-                </dd>
-              </div>
-            </dl>
-
-            <div className="mt-auto rounded-2xl bg-gold/10 p-4 text-xs leading-6 text-[#6e5220]">
-              تطبيق الجوال متاح لأبناء المدرسة لمتابعة الدروس والملفات. هذه اللوحة مخصصة
-              لإدارة البيانات.
+        <aside className="card-surface flex flex-col p-6">
+          <h2 className="text-lg font-extrabold text-ink">بيانات الحساب</h2>
+          <dl className="mt-5 space-y-4 text-sm">
+            <div>
+              <dt className="text-xs font-bold text-[#9b927f]">الاسم</dt>
+              <dd className="mt-1 font-bold text-ink">{displayName}</dd>
             </div>
-          </aside>
-        </section>
-      </main>
+            <div>
+              <dt className="text-xs font-bold text-[#9b927f]">البريد الإلكتروني</dt>
+              <dd className="mt-1 break-all font-medium text-ink" dir="ltr">
+                {profile.email}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-bold text-[#9b927f]">نوع الحساب</dt>
+              <dd className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-navy/10 px-3 py-1 text-xs font-bold text-navy">
+                مدير النظام
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mt-auto rounded-2xl bg-gold/10 p-4 text-xs leading-6 text-[#6e5220]">
+            تطبيق الجوال مخصص لأبناء المدرسة. هذه اللوحة لإدارة البيانات والمحتوى فقط.
+          </div>
+        </aside>
+      </section>
     </div>
   );
 }

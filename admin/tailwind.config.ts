@@ -17,6 +17,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ['Tajawal', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
+        coptic: ['Noto Sans Coptic', 'Tajawal', 'Segoe UI', 'sans-serif'],
       },
       boxShadow: {
         soft: '0 18px 50px -24px rgba(0, 38, 101, 0.35)',
