@@ -31,7 +31,10 @@ void main() {
     await database.close();
   });
 
-  Future<void> pumpLibrary(WidgetTester tester) async {
+  Future<void> pumpLibrary(
+    WidgetTester tester, {
+    ValueChanged<Hymn>? onOpenHymn,
+  }) async {
     tester.view.physicalSize = const Size(430, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -49,6 +52,7 @@ void main() {
             connectivity: connectivity,
           ),
           connectivity: connectivity,
+          onOpenHymn: onOpenHymn,
         ),
       ),
     );
@@ -210,6 +214,18 @@ void main() {
 
     expect(find.byKey(const Key('hymnDownload_hymn-1')), findsOneWidget);
     expect(find.byTooltip('إعادة التنزيل'), findsOneWidget);
+  });
+
+  testWidgets('tapping a hymn requests the detail screen', (tester) async {
+    remote.payload = catalog(hymns: [hymn('hymn-1', audioPath: 'seed/1.wav')]);
+    Hymn? opened;
+
+    await pumpLibrary(tester, onOpenHymn: (hym) => opened = hym);
+
+    await tester.tap(find.byKey(const Key('hymnTile_hymn-1')));
+    await tester.pumpAndSettle();
+
+    expect(opened?.id, 'hymn-1');
   });
 }
 

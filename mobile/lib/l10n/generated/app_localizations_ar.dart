@@ -328,6 +328,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readerTitle => 'قراءة اللحن';
 
   @override
+  String get hymnNotFound =>
+      'تعذر العثور على هذا اللحن. قد يكون غير منشور أو محذوفاً.';
+
+  @override
   String get textCoptic => 'قبطي';
 
   @override
@@ -353,6 +357,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get readerSettings => 'إعدادات القراءة';
+
+  @override
+  String get readerSelectColumns => 'اختر عموداً واحداً على الأقل لعرض النص.';
 
   @override
   String get showText => 'إظهار النص';

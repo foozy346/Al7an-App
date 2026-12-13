@@ -5,6 +5,8 @@ import 'package:al7an_app/features/home/presentation/admin_home_screen.dart';
 import 'package:al7an_app/features/home/presentation/home_screen.dart';
 import 'package:al7an_app/features/home/presentation/placeholder_screen.dart';
 import 'package:al7an_app/features/hymns/application/hymn_dependencies.dart';
+import 'package:al7an_app/features/hymns/presentation/hymn_detail_loader.dart';
+import 'package:al7an_app/features/hymns/presentation/hymn_detail_screen.dart';
 import 'package:al7an_app/features/hymns/presentation/library_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,11 +79,41 @@ GoRouter createAppRouter(AuthController auth, {HymnDependencies? hymns}) {
                   onSignOut: auth.signOut,
                 );
               }
+              final controller = dependencies.createLibraryController();
               return LibraryScreen(
-                controller: dependencies.createLibraryController(),
+                controller: controller,
                 connectivity: dependencies.connectivity,
+                onOpenHymn: (hymn) => context.push(
+                  '/home/hymns/${hymn.id}',
+                  extra: HymnDetailArgs(
+                    hymn: hymn,
+                    stageName: controller.stageNameFor(hymn.stageId),
+                    occasionName: controller.occasionNameFor(hymn.occasionId),
+                  ),
+                ),
               );
             },
+            routes: [
+              GoRoute(
+                path: ':hymnId',
+                builder: (context, state) {
+                  final dependencies = hymns;
+                  if (dependencies == null) {
+                    return PlaceholderScreen(
+                      sectionId: 'hymns',
+                      user: auth.user!,
+                      onSignOut: auth.signOut,
+                    );
+                  }
+                  final extra = state.extra;
+                  return HymnDetailLoader(
+                    hymnId: state.pathParameters['hymnId'] ?? '',
+                    repository: dependencies.repository,
+                    initialArgs: extra is HymnDetailArgs ? extra : null,
+                  );
+                },
+              ),
+            ],
           ),
         ],
       ),

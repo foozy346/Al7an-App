@@ -331,6 +331,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readerTitle => 'Hymn text';
 
   @override
+  String get hymnNotFound =>
+      'This hymn could not be found. It may be unpublished or deleted.';
+
+  @override
   String get textCoptic => 'Coptic';
 
   @override
@@ -356,6 +360,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readerSettings => 'Reading settings';
+
+  @override
+  String get readerSelectColumns =>
+      'Choose at least one column to show the text.';
 
   @override
   String get showText => 'Show text';

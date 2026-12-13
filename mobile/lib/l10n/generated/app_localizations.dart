@@ -707,6 +707,12 @@ abstract class AppLocalizations {
   /// **'قراءة اللحن'**
   String get readerTitle;
 
+  /// No description provided for @hymnNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر العثور على هذا اللحن. قد يكون غير منشور أو محذوفاً.'**
+  String get hymnNotFound;
+
   /// No description provided for @textCoptic.
   ///
   /// In ar, this message translates to:
@@ -760,6 +766,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إعدادات القراءة'**
   String get readerSettings;
+
+  /// No description provided for @readerSelectColumns.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر عموداً واحداً على الأقل لعرض النص.'**
+  String get readerSelectColumns;
 
   /// No description provided for @showText.
   ///
