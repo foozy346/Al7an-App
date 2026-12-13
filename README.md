@@ -192,7 +192,7 @@ Sign in with `admin@al7an.test` for the admin experience, or any other valid ema
 - Email/password sign-in with Arabic validation and error messages.
 - Session restoration on launch and role-aware routing (`/login`, `/home`, `/admin`).
 - User home: navy header, status badge (“متصل الآن”), greeting, 8 service tiles, bottom navigation.
-- Eight placeholder screens (Coptic lessons, hymns, liturgical material, memorization, central library, attendance, achievements, recitations).
+- Hymn library at `/home/hymns`: cached catalogue, stage/occasion filters, Arabic-aware search, reader, audio player and offline downloads. The other seven service tiles remain placeholders.
 - Account tab with signed-in user details and sign-out.
 - Admin mobile screen with role badge, management cards, and sign-out.
 
@@ -208,6 +208,7 @@ The landing screen follows the supplied reference: navy gradient header (`#00266
 - Playback uses `just_audio`, with `audio_service` for Android/iOS background playback and lock-screen controls. Controls include play/pause, seek, `0.75x`/`1x`/`1.25x`, loop off/whole-hymn/selected segment.
 - Online audio is played from a one-hour signed Storage URL. Once a hymn is downloaded, the resolver prefers the local file, so playback keeps working offline after the signed URL expires.
 - Downloads are stored under the app documents directory (`hymns/<hymn-id>.<ext>`) with progress tracked in Drift. You can download one hymn, the filtered list, a whole stage or a whole occasion; in-flight downloads can be cancelled and failed ones retried.
+- Downloads are enabled on Android, iOS and desktop. The web build hides the download actions because the browser has no writable app documents directory; streaming playback still works.
 - The downloads screen (`/home/hymns/storage`) lists saved hymns with their sizes, the total space used, a delete action per hymn and **delete all**. Removing a download deletes both the file and its Drift row.
 - The bundled `seed/hymn-*.wav` recordings keep the download flow testable without uploading real audio.
 
@@ -215,7 +216,7 @@ The landing screen follows the supplied reference: navy gradient header (`#00266
 
 Already configured in `mobile/android/app/src/main/`:
 
-- `AndroidManifest.xml` declares `INTERNET`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, the `com.ryanheise.audioservice.AudioService` service (`foregroundServiceType="mediaPlayback"`) and the `MediaButtonReceiver` receiver.
+- `AndroidManifest.xml` declares `INTERNET`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `POST_NOTIFICATIONS`, the `com.ryanheise.audioservice.AudioService` service (`foregroundServiceType="mediaPlayback"`) and the `MediaButtonReceiver` receiver.
 - `MainActivity.kt` extends `com.ryanheise.audioservice.AudioServiceActivity`.
 
 Do not remove these entries: without them playback stops when the app is backgrounded and media buttons are ignored.
@@ -310,7 +311,7 @@ npm install
 npm run db:test
 ```
 
-The runner boots an in-memory Postgres (PGlite) with a minimal `storage` shim, applies every migration, creates a minimal `auth` shim, and runs both suites in `supabase/tests/database/`. It currently proves **64 assertions**:
+The runner boots an in-memory Postgres (PGlite) with a minimal `storage` shim, applies every migration, creates a minimal `auth` shim, and runs both suites in `supabase/tests/database/`. It currently proves **79 assertions**:
 
 `001_rls.test.sql` (29) covers Phase 1:
 
@@ -329,6 +330,13 @@ The runner boots an in-memory Postgres (PGlite) with a minimal `storage` shim, a
 - `hymn-audio` is private, capped at 25 MiB, and accepts the documented audio MIME types;
 - an admin can upload, read, replace and delete audio, and cannot upload an unsupported extension;
 - `anon` has no table privileges, while `authenticated` keeps its content grants.
+
+`003_library_access.test.sql` (15) covers Phase 3:
+
+- an authenticated user reads every stage (needed for library filters) but still cannot insert, update or delete stages;
+- an admin keeps full stage write access;
+- `anon` has no stage select privilege and `authenticated` keeps it;
+- the published-hymn stage/occasion indexes exist.
 
 With Docker available, run the same suites against the real stack:
 
@@ -357,7 +365,13 @@ Widget tests cover:
 - home header, status badge, all 8 tiles, 4-item bottom navigation;
 - RTL + dark mode;
 - tile and bottom-navigation placeholders;
-- account placeholder with signed-in identity and sign-out.
+- account placeholder with signed-in identity and sign-out;
+- hymn library filters and diacritic-insensitive Arabic search;
+- live connectivity badge, cached/offline list, download and retry indicators;
+- reader columns, hidden columns, saved font size, deep-link loading and not-found;
+- player play/pause, speed, loop modes and segment bounds;
+- download manager success, failure, retry, cancel, delete and local-file resolution;
+- downloads screen sizes, empty state and delete.
 
 ### Admin
 
