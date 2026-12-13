@@ -35,7 +35,7 @@ Future<void> main() async {
   runApp(
     Al7anApp(
       authRepository: SupabaseAuthRepository(Supabase.instance.client),
-      hymns: HymnDependencies.live(Supabase.instance.client),
+      hymns: await HymnDependencies.live(Supabase.instance.client),
     ),
   );
 }

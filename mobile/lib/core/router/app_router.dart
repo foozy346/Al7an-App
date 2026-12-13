@@ -109,6 +109,7 @@ GoRouter createAppRouter(AuthController auth, {HymnDependencies? hymns}) {
                   return HymnDetailLoader(
                     hymnId: state.pathParameters['hymnId'] ?? '',
                     repository: dependencies.repository,
+                    audioController: dependencies.audioController,
                     initialArgs: extra is HymnDetailArgs ? extra : null,
                   );
                 },

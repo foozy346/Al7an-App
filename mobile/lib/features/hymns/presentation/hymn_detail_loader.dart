@@ -1,4 +1,5 @@
 import 'package:al7an_app/features/hymns/application/hymn_reader_controller.dart';
+import 'package:al7an_app/features/hymns/audio/hymn_audio_controller.dart';
 import 'package:al7an_app/features/hymns/data/hymn_repository.dart';
 import 'package:al7an_app/features/hymns/presentation/hymn_detail_screen.dart';
 import 'package:al7an_app/l10n/generated/app_localizations.dart';
@@ -11,11 +12,13 @@ class HymnDetailLoader extends StatefulWidget {
     super.key,
     required this.hymnId,
     required this.repository,
+    this.audioController,
     this.initialArgs,
   });
 
   final String hymnId;
   final HymnRepository repository;
+  final HymnAudioController? audioController;
   final HymnDetailArgs? initialArgs;
 
   @override
@@ -82,6 +85,7 @@ class _HymnDetailLoaderState extends State<HymnDetailLoader> {
         return HymnDetailScreen(
           hymn: args.hymn,
           controller: HymnReaderController(repository: widget.repository),
+          audioController: widget.audioController,
           stageName: args.stageName,
           occasionName: args.occasionName,
         );

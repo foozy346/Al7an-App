@@ -1,6 +1,8 @@
 import 'package:al7an_app/core/theme/app_theme.dart';
 import 'package:al7an_app/features/hymns/application/hymn_reader_controller.dart';
+import 'package:al7an_app/features/hymns/audio/hymn_audio_controller.dart';
 import 'package:al7an_app/features/hymns/domain/hymn.dart';
+import 'package:al7an_app/features/hymns/presentation/widgets/hymn_player_card.dart';
 import 'package:al7an_app/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,12 +25,14 @@ class HymnDetailScreen extends StatefulWidget {
     super.key,
     required this.hymn,
     required this.controller,
+    this.audioController,
     this.stageName = '',
     this.occasionName = '',
   });
 
   final Hymn hymn;
   final HymnReaderController controller;
+  final HymnAudioController? audioController;
   final String stageName;
   final String occasionName;
 
@@ -41,6 +45,7 @@ class _HymnDetailScreenState extends State<HymnDetailScreen> {
   void initState() {
     super.initState();
     widget.controller.load();
+    widget.audioController?.loadHymn(widget.hymn);
   }
 
   @override
@@ -80,6 +85,11 @@ class _HymnDetailScreenState extends State<HymnDetailScreen> {
             child: Column(
               children: [
                 _buildMetadata(context),
+                if (widget.audioController != null)
+                  HymnPlayerCard(
+                    controller: widget.audioController!,
+                    hymn: hymn,
+                  ),
                 _buildColumnToggles(context),
                 _buildFontControls(context),
                 const Divider(height: 1),

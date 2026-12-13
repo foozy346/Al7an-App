@@ -200,6 +200,31 @@ Sign in with `admin@al7an.test` for the admin experience, or any other valid ema
 
 The landing screen follows the supplied reference: navy gradient header (`#002665` → `#0B3D91`), cream/sand background (`#FDF6EC` / `#F3E2CE`), gold accents (`#C9A24A`), rounded cards and a 2-column tile grid. The UI uses the Tajawal font under the SIL Open Font License (`assets/fonts/OFL.txt`).
 
+### Hymn library, reader and audio (Phase 3)
+
+- The library reads the published catalogue from Supabase into a Drift cache, refreshes on launch, on reconnect and on pull-to-refresh, and keeps cached hymns readable offline.
+- Stage/occasion filters, Arabic-aware title search, audio/download badges and a live connectivity badge are available from `/home/hymns`.
+- The reader shows Coptic (LTR, bundled **Noto Sans Coptic**), transliteration (LTR) and Arabic (RTL) text. Each column can be hidden; the font size and column choices persist on the device.
+- Playback uses `just_audio`, with `audio_service` for Android/iOS background playback and lock-screen controls. Controls include play/pause, seek, `0.75x`/`1x`/`1.25x`, loop off/whole-hymn/selected segment.
+- Online audio is played from a one-hour signed Storage URL. Once a hymn is downloaded, the resolver prefers the local file, so playback keeps working offline after the signed URL expires.
+
+#### Android foreground service
+
+Already configured in `mobile/android/app/src/main/`:
+
+- `AndroidManifest.xml` declares `INTERNET`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, the `com.ryanheise.audioservice.AudioService` service (`foregroundServiceType="mediaPlayback"`) and the `MediaButtonReceiver` receiver.
+- `MainActivity.kt` extends `com.ryanheise.audioservice.AudioServiceActivity`.
+
+Do not remove these entries: without them playback stops when the app is backgrounded and media buttons are ignored.
+
+#### iOS background audio
+
+`mobile/ios/Runner/Info.plist` declares `UIBackgroundModes` → `audio`. In Xcode, also enable the **Audio, AirPlay, and Picture in Picture** background mode for the Runner target (Signing & Capabilities → Background Modes). `just_audio`/`audio_service` then keep playback and the lock-screen controls alive.
+
+#### Audio checks that need a real device
+
+Background playback, lock-screen controls, audio-focus interruptions and airplane-mode playback cannot be verified by widget tests. They stay in the manual device checklist in `PROGRESS.md`.
+
 ---
 
 ## 4. Admin dashboard
