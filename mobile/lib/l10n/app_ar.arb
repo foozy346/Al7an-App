@@ -112,6 +112,8 @@
   "downloadAll": "تنزيل الكل",
   "downloadStage": "تنزيل ألحان المرحلة",
   "downloadOccasion": "تنزيل ألحان المناسبة",
+  "downloadNoHymns": "لا توجد ألحان قابلة للتنزيل في هذا الاختيار.",
+  "storageLoadError": "تعذر تحميل قائمة التنزيلات.",
   "storageTitle": "التنزيلات",
   "storageSubtitle": "إدارة الملفات المحفوظة على الجهاز",
   "storageEmptyTitle": "لا توجد تنزيلات",

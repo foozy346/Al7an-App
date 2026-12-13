@@ -207,6 +207,9 @@ The landing screen follows the supplied reference: navy gradient header (`#00266
 - The reader shows Coptic (LTR, bundled **Noto Sans Coptic**), transliteration (LTR) and Arabic (RTL) text. Each column can be hidden; the font size and column choices persist on the device.
 - Playback uses `just_audio`, with `audio_service` for Android/iOS background playback and lock-screen controls. Controls include play/pause, seek, `0.75x`/`1x`/`1.25x`, loop off/whole-hymn/selected segment.
 - Online audio is played from a one-hour signed Storage URL. Once a hymn is downloaded, the resolver prefers the local file, so playback keeps working offline after the signed URL expires.
+- Downloads are stored under the app documents directory (`hymns/<hymn-id>.<ext>`) with progress tracked in Drift. You can download one hymn, the filtered list, a whole stage or a whole occasion; in-flight downloads can be cancelled and failed ones retried.
+- The downloads screen (`/home/hymns/storage`) lists saved hymns with their sizes, the total space used, a delete action per hymn and **delete all**. Removing a download deletes both the file and its Drift row.
+- The bundled `seed/hymn-*.wav` recordings keep the download flow testable without uploading real audio.
 
 #### Android foreground service
 

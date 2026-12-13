@@ -112,6 +112,8 @@
   "downloadAll": "Download all",
   "downloadStage": "Download this stage",
   "downloadOccasion": "Download this occasion",
+  "downloadNoHymns": "No downloadable hymns in this selection.",
+  "storageLoadError": "Could not load the download list.",
   "storageTitle": "Downloads",
   "storageSubtitle": "Manage files saved on this device",
   "storageEmptyTitle": "No downloads yet",

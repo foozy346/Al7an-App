@@ -297,6 +297,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloadOccasion => 'Download this occasion';
 
   @override
+  String get downloadNoHymns => 'No downloadable hymns in this selection.';
+
+  @override
+  String get storageLoadError => 'Could not load the download list.';
+
+  @override
   String get storageTitle => 'Downloads';
 
   @override

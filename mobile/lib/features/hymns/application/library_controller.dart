@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:al7an_app/features/hymns/data/connectivity_service.dart';
+import 'package:al7an_app/features/hymns/data/hymn_download_manager.dart';
 import 'package:al7an_app/features/hymns/data/hymn_repository.dart';
 import 'package:al7an_app/features/hymns/domain/hymn.dart';
 import 'package:al7an_app/features/hymns/domain/hymn_download.dart';
@@ -8,13 +9,23 @@ import 'package:flutter/foundation.dart';
 
 /// Drives the hymn library: cache first, then a background refresh.
 class LibraryController extends ChangeNotifier {
-  LibraryController({required this.repository, required this.connectivity}) {
+  LibraryController({
+    required this.repository,
+    required this.connectivity,
+    this.downloadManager,
+  }) {
     _onlineSubscription = connectivity.onlineChanges.listen(_onConnectivity);
+    if (downloadManager != null) {
+      _downloadSubscription = _onDownloadsChanged;
+      downloadManager!.addListener(_onDownloadsChanged);
+    }
   }
 
   final HymnRepository repository;
   final ConnectivityService connectivity;
+  final HymnDownloadManager? downloadManager;
   StreamSubscription<bool>? _onlineSubscription;
+  void Function()? _downloadSubscription;
 
   HymnCatalog _catalog = HymnCatalog.empty;
   Map<String, HymnDownload> _downloads = const {};
@@ -87,6 +98,8 @@ class LibraryController extends ChangeNotifier {
     _isInitialized = true;
     _isOnline = await connectivity.isOnline();
     await _readCache();
+    await downloadManager?.initialize();
+    _applyDownloadSnapshot();
     if (_isOnline) {
       await refresh();
     } else {
@@ -119,8 +132,58 @@ class LibraryController extends ChangeNotifier {
   }
 
   Future<void> reloadDownloads() async {
+    final manager = downloadManager;
+    if (manager != null) {
+      await manager.initialize();
+      _applyDownloadSnapshot();
+      return;
+    }
     _downloads = await repository.downloadsByHymn();
     notifyListeners();
+  }
+
+  Future<bool> downloadHymn(Hymn hymn) async {
+    final succeeded = await downloadManager?.downloadHymn(hymn) ?? false;
+    if (downloadManager != null) {
+      _applyDownloadSnapshot();
+    }
+    return succeeded;
+  }
+
+  Future<int> downloadMany(Iterable<Hymn> hymns) async {
+    final manager = downloadManager;
+    if (manager == null) {
+      return 0;
+    }
+    final succeeded = await manager.downloadMany(hymns);
+    _applyDownloadSnapshot();
+    return succeeded;
+  }
+
+  Future<int> downloadVisible() => downloadMany(visibleHymns);
+
+  Future<int> downloadStage(String stageId) =>
+      downloadMany(_catalog.hymns.where((hymn) => hymn.stageId == stageId));
+
+  Future<int> downloadOccasion(String occasionId) => downloadMany(
+    _catalog.hymns.where((hymn) => hymn.occasionId == occasionId),
+  );
+
+  Future<void> cancelDownload(String hymnId) async {
+    await downloadManager?.cancel(hymnId);
+    _applyDownloadSnapshot();
+  }
+
+  void _onDownloadsChanged() {
+    _applyDownloadSnapshot();
+    notifyListeners();
+  }
+
+  void _applyDownloadSnapshot() {
+    final manager = downloadManager;
+    if (manager != null) {
+      _downloads = {for (final item in manager.downloads) item.hymnId: item};
+    }
   }
 
   void setSearch(String value) {
@@ -190,6 +253,9 @@ class LibraryController extends ChangeNotifier {
   @override
   void dispose() {
     _onlineSubscription?.cancel();
+    if (downloadManager != null && _downloadSubscription != null) {
+      downloadManager!.removeListener(_downloadSubscription!);
+    }
     super.dispose();
   }
 }

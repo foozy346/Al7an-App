@@ -295,6 +295,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get downloadOccasion => 'تنزيل ألحان المناسبة';
 
   @override
+  String get downloadNoHymns => 'لا توجد ألحان قابلة للتنزيل في هذا الاختيار.';
+
+  @override
+  String get storageLoadError => 'تعذر تحميل قائمة التنزيلات.';
+
+  @override
   String get storageTitle => 'التنزيلات';
 
   @override

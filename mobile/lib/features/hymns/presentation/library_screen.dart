@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:al7an_app/features/hymns/application/library_controller.dart';
 import 'package:al7an_app/features/hymns/data/connectivity_service.dart';
 import 'package:al7an_app/features/hymns/domain/hymn.dart';
@@ -66,11 +68,35 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ],
             ),
             actions: [
+              if (widget.controller.downloadManager != null) ...[
+                PopupMenuButton<_BulkDownload>(
+                  key: const Key('downloadMenu'),
+                  tooltip: l10n.downloadAll,
+                  icon: const Icon(Icons.download_for_offline_rounded),
+                  onSelected: (value) => _startBulkDownload(context, value),
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: _BulkDownload.visible,
+                      child: Text(l10n.downloadAll),
+                    ),
+                    if (widget.controller.stageId != null)
+                      PopupMenuItem(
+                        value: _BulkDownload.stage,
+                        child: Text(l10n.downloadStage),
+                      ),
+                    if (widget.controller.occasionId != null)
+                      PopupMenuItem(
+                        value: _BulkDownload.occasion,
+                        child: Text(l10n.downloadOccasion),
+                      ),
+                  ],
+                ),
+              ],
               IconButton(
                 key: const Key('openStorageButton'),
                 onPressed: widget.onOpenStorage,
                 tooltip: l10n.storageTitle,
-                icon: const Icon(Icons.download_for_offline_outlined),
+                icon: const Icon(Icons.download_done_rounded),
               ),
             ],
           ),
@@ -251,6 +277,42 @@ class _LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
+  void _startBulkDownload(BuildContext context, _BulkDownload kind) {
+    final l10n = AppLocalizations.of(context);
+    final controller = widget.controller;
+    final stageId = controller.stageId;
+    final occasionId = controller.occasionId;
+
+    final target = switch (kind) {
+      _BulkDownload.visible => controller.visibleHymns,
+      _BulkDownload.stage =>
+        controller.catalog.hymns
+            .where((hymn) => hymn.stageId == stageId)
+            .toList(),
+      _BulkDownload.occasion =>
+        controller.catalog.hymns
+            .where((hymn) => hymn.occasionId == occasionId)
+            .toList(),
+    };
+    final downloadable = target.where((hymn) => hymn.hasAudio).toList();
+
+    final messenger = ScaffoldMessenger.of(context);
+    if (downloadable.isEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.downloadNoHymns)));
+      return;
+    }
+
+    final future = switch (kind) {
+      _BulkDownload.visible => controller.downloadMany(downloadable),
+      _BulkDownload.stage => controller.downloadStage(stageId!),
+      _BulkDownload.occasion => controller.downloadOccasion(occasionId!),
+    };
+    unawaited(future);
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.downloadAllStarted(downloadable.length))),
+    );
+  }
+
   List<Widget> _buildContent(BuildContext context) {
     final controller = widget.controller;
     final l10n = AppLocalizations.of(context);
@@ -329,6 +391,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
               occasionName: controller.occasionNameFor(hymn.occasionId),
               download: controller.downloadFor(hymn.id),
               onTap: () => widget.onOpenHymn?.call(hymn),
+              onDownload: hymn.hasAudio
+                  ? () => unawaited(controller.downloadHymn(hymn))
+                  : null,
+              onCancelDownload: () =>
+                  unawaited(controller.cancelDownload(hymn.id)),
+              onRetryDownload: () => unawaited(controller.downloadHymn(hymn)),
             );
           },
         ),
@@ -442,3 +510,5 @@ class _MessageState extends StatelessWidget {
     );
   }
 }
+
+enum _BulkDownload { visible, stage, occasion }

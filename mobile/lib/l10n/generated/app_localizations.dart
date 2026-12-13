@@ -641,6 +641,18 @@ abstract class AppLocalizations {
   /// **'تنزيل ألحان المناسبة'**
   String get downloadOccasion;
 
+  /// No description provided for @downloadNoHymns.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد ألحان قابلة للتنزيل في هذا الاختيار.'**
+  String get downloadNoHymns;
+
+  /// No description provided for @storageLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل قائمة التنزيلات.'**
+  String get storageLoadError;
+
   /// No description provided for @storageTitle.
   ///
   /// In ar, this message translates to:

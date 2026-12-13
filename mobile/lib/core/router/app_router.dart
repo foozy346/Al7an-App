@@ -8,6 +8,7 @@ import 'package:al7an_app/features/hymns/application/hymn_dependencies.dart';
 import 'package:al7an_app/features/hymns/presentation/hymn_detail_loader.dart';
 import 'package:al7an_app/features/hymns/presentation/hymn_detail_screen.dart';
 import 'package:al7an_app/features/hymns/presentation/library_screen.dart';
+import 'package:al7an_app/features/hymns/presentation/storage_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -91,9 +92,29 @@ GoRouter createAppRouter(AuthController auth, {HymnDependencies? hymns}) {
                     occasionName: controller.occasionNameFor(hymn.occasionId),
                   ),
                 ),
+                onOpenStorage: dependencies.downloadManager == null
+                    ? null
+                    : () => context.push('/home/hymns/storage'),
               );
             },
             routes: [
+              GoRoute(
+                path: 'storage',
+                builder: (context, state) {
+                  final dependencies = hymns;
+                  if (dependencies?.downloadManager == null) {
+                    return PlaceholderScreen(
+                      sectionId: 'hymns',
+                      user: auth.user!,
+                      onSignOut: auth.signOut,
+                    );
+                  }
+                  return StorageScreen(
+                    manager: dependencies!.downloadManager!,
+                    repository: dependencies.repository,
+                  );
+                },
+              ),
               GoRoute(
                 path: ':hymnId',
                 builder: (context, state) {
