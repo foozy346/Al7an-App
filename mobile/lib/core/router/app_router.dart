@@ -4,10 +4,12 @@ import 'package:al7an_app/features/auth/presentation/sign_in_screen.dart';
 import 'package:al7an_app/features/home/presentation/admin_home_screen.dart';
 import 'package:al7an_app/features/home/presentation/home_screen.dart';
 import 'package:al7an_app/features/home/presentation/placeholder_screen.dart';
+import 'package:al7an_app/features/hymns/application/hymn_dependencies.dart';
+import 'package:al7an_app/features/hymns/presentation/library_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-GoRouter createAppRouter(AuthController auth) {
+GoRouter createAppRouter(AuthController auth, {HymnDependencies? hymns}) {
   return GoRouter(
     initialLocation: '/splash',
     refreshListenable: auth,
@@ -53,7 +55,8 @@ GoRouter createAppRouter(AuthController auth) {
       ),
       GoRoute(
         path: '/home',
-        builder: (context, state) => HomeScreen(user: auth.user!),
+        builder: (context, state) =>
+            HomeScreen(user: auth.user!, connectivity: hymns?.connectivity),
         routes: [
           GoRoute(
             path: 'section/:sectionId',
@@ -62,6 +65,23 @@ GoRouter createAppRouter(AuthController auth) {
               user: auth.user!,
               onSignOut: auth.signOut,
             ),
+          ),
+          GoRoute(
+            path: 'hymns',
+            builder: (context, state) {
+              final dependencies = hymns;
+              if (dependencies == null) {
+                return PlaceholderScreen(
+                  sectionId: 'hymns',
+                  user: auth.user!,
+                  onSignOut: auth.signOut,
+                );
+              }
+              return LibraryScreen(
+                controller: dependencies.createLibraryController(),
+                connectivity: dependencies.connectivity,
+              );
+            },
           ),
         ],
       ),

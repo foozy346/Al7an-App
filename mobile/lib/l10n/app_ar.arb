@@ -67,5 +67,121 @@
   "adminWebHint": "يمكنك إدارة البيانات من لوحة التحكم على الويب.",
   "configurationTitle": "إعداد التطبيق",
   "configurationBody": "لم يتم ضبط اتصال Supabase. أضف SUPABASE_URL و SUPABASE_ANON_KEY إلى ملف .env ثم أعد تشغيل التطبيق.",
-  "genericError": "حدث خطأ غير متوقع. حاول مرة أخرى."
+  "genericError": "حدث خطأ غير متوقع. حاول مرة أخرى.",
+  "libraryTitle": "مكتبة الألحان",
+  "librarySubtitle": "استمع واقرأ نصوص الألحان",
+  "searchHymnsHint": "ابحث عن لحن بالعنوان",
+  "filterStage": "المرحلة",
+  "filterOccasion": "المناسبة",
+  "filterAll": "الكل",
+  "clearFilters": "مسح التصفية",
+  "libraryEmptyTitle": "لا توجد ألحان بعد",
+  "libraryEmptyBody": "ستظهر هنا الألحان المنشورة من لوحة التحكم.",
+  "libraryNoResultsTitle": "لا توجد نتائج",
+  "libraryNoResultsBody": "جرّب تعديل البحث أو التصفية.",
+  "libraryLoadError": "تعذر تحميل مكتبة الألحان. تحقق من الاتصال وحاول مرة أخرى.",
+  "retry": "إعادة المحاولة",
+  "statusOffline": "غير متصل",
+  "lastSynced": "آخر تحديث {time}",
+  "@lastSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hymnCount": "{count} لحن",
+  "@hymnCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unknownStage": "مرحلة غير محددة",
+  "noOccasion": "بدون مناسبة",
+  "hasAudio": "يتوفر تسجيل",
+  "noAudio": "بدون تسجيل",
+  "downloadAction": "تنزيل",
+  "downloadingAction": "جارٍ التنزيل...",
+  "downloadedAction": "تم التنزيل",
+  "downloadFailedAction": "فشل التنزيل",
+  "cancelDownload": "إلغاء",
+  "retryDownload": "إعادة التنزيل",
+  "deleteDownload": "حذف التنزيل",
+  "downloadAll": "تنزيل الكل",
+  "downloadStage": "تنزيل ألحان المرحلة",
+  "downloadOccasion": "تنزيل ألحان المناسبة",
+  "storageTitle": "التنزيلات",
+  "storageSubtitle": "إدارة الملفات المحفوظة على الجهاز",
+  "storageEmptyTitle": "لا توجد تنزيلات",
+  "storageEmptyBody": "نزّل الألحان من المكتبة للاستماع دون إنترنت.",
+  "storageUsed": "المساحة المستخدمة",
+  "deleteAllDownloads": "حذف كل التنزيلات",
+  "deleteAllConfirm": "هل تريد حذف كل التنزيلات؟",
+  "deleteOneConfirm": "هل تريد حذف تنزيل هذا اللحن؟",
+  "delete": "حذف",
+  "cancel": "إلغاء",
+  "readerTitle": "قراءة اللحن",
+  "textCoptic": "قبطي",
+  "textTransliteration": "نطق",
+  "textArabic": "عربي",
+  "fontSizeLabel": "حجم الخط",
+  "increaseFont": "تكبير الخط",
+  "decreaseFont": "تصغير الخط",
+  "resetFont": "الحجم الافتراضي",
+  "textEmpty": "لا يوجد نص لهذا العمود بعد.",
+  "readerSettings": "إعدادات القراءة",
+  "showText": "إظهار النص",
+  "hideText": "إخفاء النص",
+  "audioRecording": "التسجيل الصوتي",
+  "play": "تشغيل",
+  "pause": "إيقاف مؤقت",
+  "stop": "إيقاف",
+  "playbackSpeed": "سرعة التشغيل",
+  "loopMode": "التكرار",
+  "loopOff": "بدون تكرار",
+  "loopWhole": "تكرار اللحن",
+  "loopSegment": "تكرار مقطع",
+  "segmentStart": "بداية المقطع",
+  "segmentEnd": "نهاية المقطع",
+  "applySegment": "تطبيق المقطع",
+  "clearSegment": "إزالة المقطع",
+  "invalidSegment": "نهاية المقطع يجب أن تكون بعد بدايته وداخل مدة التسجيل.",
+  "segmentSaved": "تم تكرار المقطع المحدد.",
+  "audioNoRecording": "لا يوجد تسجيل صوتي لهذا اللحن.",
+  "audioOffline": "هذا اللحن غير متاح دون اتصال. نزّله أولاً للاستماع.",
+  "audioFailed": "تعذر تشغيل التسجيل. حاول مرة أخرى.",
+  "nowPlaying": "يعمل الآن",
+  "playerTitle": "مشغل الألحان",
+  "seekPosition": "موضع التشغيل",
+  "downloadedBadge": "متاح دون إنترنت",
+  "totalCount": "{count} عنصر",
+  "@totalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadCompleted": "تم تنزيل اللحن.",
+  "downloadCanceled": "تم إلغاء التنزيل.",
+  "downloadDeleted": "تم حذف التنزيل.",
+  "downloadFailed": "تعذر تنزيل اللحن.",
+  "downloadAllStarted": "بدأ تنزيل {count} لحن.",
+  "@downloadAllStarted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadProgress": "{percent}%",
+  "@downloadProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  }
 }

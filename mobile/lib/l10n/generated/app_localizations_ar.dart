@@ -198,4 +198,260 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get genericError => 'حدث خطأ غير متوقع. حاول مرة أخرى.';
+
+  @override
+  String get libraryTitle => 'مكتبة الألحان';
+
+  @override
+  String get librarySubtitle => 'استمع واقرأ نصوص الألحان';
+
+  @override
+  String get searchHymnsHint => 'ابحث عن لحن بالعنوان';
+
+  @override
+  String get filterStage => 'المرحلة';
+
+  @override
+  String get filterOccasion => 'المناسبة';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get clearFilters => 'مسح التصفية';
+
+  @override
+  String get libraryEmptyTitle => 'لا توجد ألحان بعد';
+
+  @override
+  String get libraryEmptyBody => 'ستظهر هنا الألحان المنشورة من لوحة التحكم.';
+
+  @override
+  String get libraryNoResultsTitle => 'لا توجد نتائج';
+
+  @override
+  String get libraryNoResultsBody => 'جرّب تعديل البحث أو التصفية.';
+
+  @override
+  String get libraryLoadError =>
+      'تعذر تحميل مكتبة الألحان. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get statusOffline => 'غير متصل';
+
+  @override
+  String lastSynced(String time) {
+    return 'آخر تحديث $time';
+  }
+
+  @override
+  String hymnCount(int count) {
+    return '$count لحن';
+  }
+
+  @override
+  String get unknownStage => 'مرحلة غير محددة';
+
+  @override
+  String get noOccasion => 'بدون مناسبة';
+
+  @override
+  String get hasAudio => 'يتوفر تسجيل';
+
+  @override
+  String get noAudio => 'بدون تسجيل';
+
+  @override
+  String get downloadAction => 'تنزيل';
+
+  @override
+  String get downloadingAction => 'جارٍ التنزيل...';
+
+  @override
+  String get downloadedAction => 'تم التنزيل';
+
+  @override
+  String get downloadFailedAction => 'فشل التنزيل';
+
+  @override
+  String get cancelDownload => 'إلغاء';
+
+  @override
+  String get retryDownload => 'إعادة التنزيل';
+
+  @override
+  String get deleteDownload => 'حذف التنزيل';
+
+  @override
+  String get downloadAll => 'تنزيل الكل';
+
+  @override
+  String get downloadStage => 'تنزيل ألحان المرحلة';
+
+  @override
+  String get downloadOccasion => 'تنزيل ألحان المناسبة';
+
+  @override
+  String get storageTitle => 'التنزيلات';
+
+  @override
+  String get storageSubtitle => 'إدارة الملفات المحفوظة على الجهاز';
+
+  @override
+  String get storageEmptyTitle => 'لا توجد تنزيلات';
+
+  @override
+  String get storageEmptyBody => 'نزّل الألحان من المكتبة للاستماع دون إنترنت.';
+
+  @override
+  String get storageUsed => 'المساحة المستخدمة';
+
+  @override
+  String get deleteAllDownloads => 'حذف كل التنزيلات';
+
+  @override
+  String get deleteAllConfirm => 'هل تريد حذف كل التنزيلات؟';
+
+  @override
+  String get deleteOneConfirm => 'هل تريد حذف تنزيل هذا اللحن؟';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get readerTitle => 'قراءة اللحن';
+
+  @override
+  String get textCoptic => 'قبطي';
+
+  @override
+  String get textTransliteration => 'نطق';
+
+  @override
+  String get textArabic => 'عربي';
+
+  @override
+  String get fontSizeLabel => 'حجم الخط';
+
+  @override
+  String get increaseFont => 'تكبير الخط';
+
+  @override
+  String get decreaseFont => 'تصغير الخط';
+
+  @override
+  String get resetFont => 'الحجم الافتراضي';
+
+  @override
+  String get textEmpty => 'لا يوجد نص لهذا العمود بعد.';
+
+  @override
+  String get readerSettings => 'إعدادات القراءة';
+
+  @override
+  String get showText => 'إظهار النص';
+
+  @override
+  String get hideText => 'إخفاء النص';
+
+  @override
+  String get audioRecording => 'التسجيل الصوتي';
+
+  @override
+  String get play => 'تشغيل';
+
+  @override
+  String get pause => 'إيقاف مؤقت';
+
+  @override
+  String get stop => 'إيقاف';
+
+  @override
+  String get playbackSpeed => 'سرعة التشغيل';
+
+  @override
+  String get loopMode => 'التكرار';
+
+  @override
+  String get loopOff => 'بدون تكرار';
+
+  @override
+  String get loopWhole => 'تكرار اللحن';
+
+  @override
+  String get loopSegment => 'تكرار مقطع';
+
+  @override
+  String get segmentStart => 'بداية المقطع';
+
+  @override
+  String get segmentEnd => 'نهاية المقطع';
+
+  @override
+  String get applySegment => 'تطبيق المقطع';
+
+  @override
+  String get clearSegment => 'إزالة المقطع';
+
+  @override
+  String get invalidSegment =>
+      'نهاية المقطع يجب أن تكون بعد بدايته وداخل مدة التسجيل.';
+
+  @override
+  String get segmentSaved => 'تم تكرار المقطع المحدد.';
+
+  @override
+  String get audioNoRecording => 'لا يوجد تسجيل صوتي لهذا اللحن.';
+
+  @override
+  String get audioOffline =>
+      'هذا اللحن غير متاح دون اتصال. نزّله أولاً للاستماع.';
+
+  @override
+  String get audioFailed => 'تعذر تشغيل التسجيل. حاول مرة أخرى.';
+
+  @override
+  String get nowPlaying => 'يعمل الآن';
+
+  @override
+  String get playerTitle => 'مشغل الألحان';
+
+  @override
+  String get seekPosition => 'موضع التشغيل';
+
+  @override
+  String get downloadedBadge => 'متاح دون إنترنت';
+
+  @override
+  String totalCount(int count) {
+    return '$count عنصر';
+  }
+
+  @override
+  String get downloadCompleted => 'تم تنزيل اللحن.';
+
+  @override
+  String get downloadCanceled => 'تم إلغاء التنزيل.';
+
+  @override
+  String get downloadDeleted => 'تم حذف التنزيل.';
+
+  @override
+  String get downloadFailed => 'تعذر تنزيل اللحن.';
+
+  @override
+  String downloadAllStarted(int count) {
+    return 'بدأ تنزيل $count لحن.';
+  }
+
+  @override
+  String downloadProgress(int percent) {
+    return '$percent%';
+  }
 }

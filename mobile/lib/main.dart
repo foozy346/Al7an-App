@@ -2,6 +2,7 @@ import 'package:al7an_app/app.dart';
 import 'package:al7an_app/core/config/app_config.dart';
 import 'package:al7an_app/core/theme/app_theme.dart';
 import 'package:al7an_app/features/auth/data/auth_repository.dart';
+import 'package:al7an_app/features/hymns/application/hymn_dependencies.dart';
 import 'package:al7an_app/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -32,7 +33,10 @@ Future<void> main() async {
   }
 
   runApp(
-    Al7anApp(authRepository: SupabaseAuthRepository(Supabase.instance.client)),
+    Al7anApp(
+      authRepository: SupabaseAuthRepository(Supabase.instance.client),
+      hymns: HymnDependencies.live(Supabase.instance.client),
+    ),
   );
 }
 

@@ -460,6 +460,492 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حدث خطأ غير متوقع. حاول مرة أخرى.'**
   String get genericError;
+
+  /// No description provided for @libraryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتبة الألحان'**
+  String get libraryTitle;
+
+  /// No description provided for @librarySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع واقرأ نصوص الألحان'**
+  String get librarySubtitle;
+
+  /// No description provided for @searchHymnsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن لحن بالعنوان'**
+  String get searchHymnsHint;
+
+  /// No description provided for @filterStage.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرحلة'**
+  String get filterStage;
+
+  /// No description provided for @filterOccasion.
+  ///
+  /// In ar, this message translates to:
+  /// **'المناسبة'**
+  String get filterOccasion;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get filterAll;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح التصفية'**
+  String get clearFilters;
+
+  /// No description provided for @libraryEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد ألحان بعد'**
+  String get libraryEmptyTitle;
+
+  /// No description provided for @libraryEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر هنا الألحان المنشورة من لوحة التحكم.'**
+  String get libraryEmptyBody;
+
+  /// No description provided for @libraryNoResultsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد نتائج'**
+  String get libraryNoResultsTitle;
+
+  /// No description provided for @libraryNoResultsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تعديل البحث أو التصفية.'**
+  String get libraryNoResultsBody;
+
+  /// No description provided for @libraryLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل مكتبة الألحان. تحقق من الاتصال وحاول مرة أخرى.'**
+  String get libraryLoadError;
+
+  /// No description provided for @retry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get retry;
+
+  /// No description provided for @statusOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متصل'**
+  String get statusOffline;
+
+  /// No description provided for @lastSynced.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر تحديث {time}'**
+  String lastSynced(String time);
+
+  /// No description provided for @hymnCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} لحن'**
+  String hymnCount(int count);
+
+  /// No description provided for @unknownStage.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحلة غير محددة'**
+  String get unknownStage;
+
+  /// No description provided for @noOccasion.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون مناسبة'**
+  String get noOccasion;
+
+  /// No description provided for @hasAudio.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتوفر تسجيل'**
+  String get hasAudio;
+
+  /// No description provided for @noAudio.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون تسجيل'**
+  String get noAudio;
+
+  /// No description provided for @downloadAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل'**
+  String get downloadAction;
+
+  /// No description provided for @downloadingAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التنزيل...'**
+  String get downloadingAction;
+
+  /// No description provided for @downloadedAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التنزيل'**
+  String get downloadedAction;
+
+  /// No description provided for @downloadFailedAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل التنزيل'**
+  String get downloadFailedAction;
+
+  /// No description provided for @cancelDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get cancelDownload;
+
+  /// No description provided for @retryDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة التنزيل'**
+  String get retryDownload;
+
+  /// No description provided for @deleteDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف التنزيل'**
+  String get deleteDownload;
+
+  /// No description provided for @downloadAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل الكل'**
+  String get downloadAll;
+
+  /// No description provided for @downloadStage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل ألحان المرحلة'**
+  String get downloadStage;
+
+  /// No description provided for @downloadOccasion.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل ألحان المناسبة'**
+  String get downloadOccasion;
+
+  /// No description provided for @storageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنزيلات'**
+  String get storageTitle;
+
+  /// No description provided for @storageSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة الملفات المحفوظة على الجهاز'**
+  String get storageSubtitle;
+
+  /// No description provided for @storageEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تنزيلات'**
+  String get storageEmptyTitle;
+
+  /// No description provided for @storageEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نزّل الألحان من المكتبة للاستماع دون إنترنت.'**
+  String get storageEmptyBody;
+
+  /// No description provided for @storageUsed.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساحة المستخدمة'**
+  String get storageUsed;
+
+  /// No description provided for @deleteAllDownloads.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف كل التنزيلات'**
+  String get deleteAllDownloads;
+
+  /// No description provided for @deleteAllConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد حذف كل التنزيلات؟'**
+  String get deleteAllConfirm;
+
+  /// No description provided for @deleteOneConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد حذف تنزيل هذا اللحن؟'**
+  String get deleteOneConfirm;
+
+  /// No description provided for @delete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get delete;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get cancel;
+
+  /// No description provided for @readerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة اللحن'**
+  String get readerTitle;
+
+  /// No description provided for @textCoptic.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبطي'**
+  String get textCoptic;
+
+  /// No description provided for @textTransliteration.
+  ///
+  /// In ar, this message translates to:
+  /// **'نطق'**
+  String get textTransliteration;
+
+  /// No description provided for @textArabic.
+  ///
+  /// In ar, this message translates to:
+  /// **'عربي'**
+  String get textArabic;
+
+  /// No description provided for @fontSizeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الخط'**
+  String get fontSizeLabel;
+
+  /// No description provided for @increaseFont.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكبير الخط'**
+  String get increaseFont;
+
+  /// No description provided for @decreaseFont.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصغير الخط'**
+  String get decreaseFont;
+
+  /// No description provided for @resetFont.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم الافتراضي'**
+  String get resetFont;
+
+  /// No description provided for @textEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد نص لهذا العمود بعد.'**
+  String get textEmpty;
+
+  /// No description provided for @readerSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات القراءة'**
+  String get readerSettings;
+
+  /// No description provided for @showText.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار النص'**
+  String get showText;
+
+  /// No description provided for @hideText.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء النص'**
+  String get hideText;
+
+  /// No description provided for @audioRecording.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسجيل الصوتي'**
+  String get audioRecording;
+
+  /// No description provided for @play.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل'**
+  String get play;
+
+  /// No description provided for @pause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get pause;
+
+  /// No description provided for @stop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف'**
+  String get stop;
+
+  /// No description provided for @playbackSpeed.
+  ///
+  /// In ar, this message translates to:
+  /// **'سرعة التشغيل'**
+  String get playbackSpeed;
+
+  /// No description provided for @loopMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكرار'**
+  String get loopMode;
+
+  /// No description provided for @loopOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون تكرار'**
+  String get loopOff;
+
+  /// No description provided for @loopWhole.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرار اللحن'**
+  String get loopWhole;
+
+  /// No description provided for @loopSegment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرار مقطع'**
+  String get loopSegment;
+
+  /// No description provided for @segmentStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'بداية المقطع'**
+  String get segmentStart;
+
+  /// No description provided for @segmentEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'نهاية المقطع'**
+  String get segmentEnd;
+
+  /// No description provided for @applySegment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق المقطع'**
+  String get applySegment;
+
+  /// No description provided for @clearSegment.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة المقطع'**
+  String get clearSegment;
+
+  /// No description provided for @invalidSegment.
+  ///
+  /// In ar, this message translates to:
+  /// **'نهاية المقطع يجب أن تكون بعد بدايته وداخل مدة التسجيل.'**
+  String get invalidSegment;
+
+  /// No description provided for @segmentSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تكرار المقطع المحدد.'**
+  String get segmentSaved;
+
+  /// No description provided for @audioNoRecording.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد تسجيل صوتي لهذا اللحن.'**
+  String get audioNoRecording;
+
+  /// No description provided for @audioOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا اللحن غير متاح دون اتصال. نزّله أولاً للاستماع.'**
+  String get audioOffline;
+
+  /// No description provided for @audioFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تشغيل التسجيل. حاول مرة أخرى.'**
+  String get audioFailed;
+
+  /// No description provided for @nowPlaying.
+  ///
+  /// In ar, this message translates to:
+  /// **'يعمل الآن'**
+  String get nowPlaying;
+
+  /// No description provided for @playerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشغل الألحان'**
+  String get playerTitle;
+
+  /// No description provided for @seekPosition.
+  ///
+  /// In ar, this message translates to:
+  /// **'موضع التشغيل'**
+  String get seekPosition;
+
+  /// No description provided for @downloadedBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاح دون إنترنت'**
+  String get downloadedBadge;
+
+  /// No description provided for @totalCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} عنصر'**
+  String totalCount(int count);
+
+  /// No description provided for @downloadCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تنزيل اللحن.'**
+  String get downloadCompleted;
+
+  /// No description provided for @downloadCanceled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء التنزيل.'**
+  String get downloadCanceled;
+
+  /// No description provided for @downloadDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف التنزيل.'**
+  String get downloadDeleted;
+
+  /// No description provided for @downloadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تنزيل اللحن.'**
+  String get downloadFailed;
+
+  /// No description provided for @downloadAllStarted.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأ تنزيل {count} لحن.'**
+  String downloadAllStarted(int count);
+
+  /// No description provided for @downloadProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'{percent}%'**
+  String downloadProgress(int percent);
 }
 
 class _AppLocalizationsDelegate

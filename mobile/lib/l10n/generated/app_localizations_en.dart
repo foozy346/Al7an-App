@@ -199,4 +199,262 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genericError => 'Something went wrong. Please try again.';
+
+  @override
+  String get libraryTitle => 'Hymn library';
+
+  @override
+  String get librarySubtitle => 'Listen and read hymn texts';
+
+  @override
+  String get searchHymnsHint => 'Search hymns by title';
+
+  @override
+  String get filterStage => 'Stage';
+
+  @override
+  String get filterOccasion => 'Occasion';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get libraryEmptyTitle => 'No hymns yet';
+
+  @override
+  String get libraryEmptyBody =>
+      'Published hymns from the admin panel will appear here.';
+
+  @override
+  String get libraryNoResultsTitle => 'No results';
+
+  @override
+  String get libraryNoResultsBody => 'Try changing the search or filters.';
+
+  @override
+  String get libraryLoadError =>
+      'Could not load the hymn library. Check your connection and try again.';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get statusOffline => 'Offline';
+
+  @override
+  String lastSynced(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String hymnCount(int count) {
+    return '$count hymns';
+  }
+
+  @override
+  String get unknownStage => 'Unspecified stage';
+
+  @override
+  String get noOccasion => 'No occasion';
+
+  @override
+  String get hasAudio => 'Recording available';
+
+  @override
+  String get noAudio => 'No recording';
+
+  @override
+  String get downloadAction => 'Download';
+
+  @override
+  String get downloadingAction => 'Downloading...';
+
+  @override
+  String get downloadedAction => 'Downloaded';
+
+  @override
+  String get downloadFailedAction => 'Download failed';
+
+  @override
+  String get cancelDownload => 'Cancel';
+
+  @override
+  String get retryDownload => 'Retry download';
+
+  @override
+  String get deleteDownload => 'Delete download';
+
+  @override
+  String get downloadAll => 'Download all';
+
+  @override
+  String get downloadStage => 'Download this stage';
+
+  @override
+  String get downloadOccasion => 'Download this occasion';
+
+  @override
+  String get storageTitle => 'Downloads';
+
+  @override
+  String get storageSubtitle => 'Manage files saved on this device';
+
+  @override
+  String get storageEmptyTitle => 'No downloads yet';
+
+  @override
+  String get storageEmptyBody =>
+      'Download hymns from the library to listen offline.';
+
+  @override
+  String get storageUsed => 'Storage used';
+
+  @override
+  String get deleteAllDownloads => 'Delete all downloads';
+
+  @override
+  String get deleteAllConfirm => 'Delete all downloads?';
+
+  @override
+  String get deleteOneConfirm => 'Delete this download?';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get readerTitle => 'Hymn text';
+
+  @override
+  String get textCoptic => 'Coptic';
+
+  @override
+  String get textTransliteration => 'Transliteration';
+
+  @override
+  String get textArabic => 'Arabic';
+
+  @override
+  String get fontSizeLabel => 'Font size';
+
+  @override
+  String get increaseFont => 'Increase font size';
+
+  @override
+  String get decreaseFont => 'Decrease font size';
+
+  @override
+  String get resetFont => 'Default size';
+
+  @override
+  String get textEmpty => 'There is no text in this column yet.';
+
+  @override
+  String get readerSettings => 'Reading settings';
+
+  @override
+  String get showText => 'Show text';
+
+  @override
+  String get hideText => 'Hide text';
+
+  @override
+  String get audioRecording => 'Recording';
+
+  @override
+  String get play => 'Play';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String get stop => 'Stop';
+
+  @override
+  String get playbackSpeed => 'Playback speed';
+
+  @override
+  String get loopMode => 'Repeat';
+
+  @override
+  String get loopOff => 'No repeat';
+
+  @override
+  String get loopWhole => 'Repeat hymn';
+
+  @override
+  String get loopSegment => 'Repeat segment';
+
+  @override
+  String get segmentStart => 'Segment start';
+
+  @override
+  String get segmentEnd => 'Segment end';
+
+  @override
+  String get applySegment => 'Apply segment';
+
+  @override
+  String get clearSegment => 'Clear segment';
+
+  @override
+  String get invalidSegment =>
+      'The segment end must follow the start and stay within the recording.';
+
+  @override
+  String get segmentSaved => 'Segment repeat is on.';
+
+  @override
+  String get audioNoRecording => 'This hymn has no recording.';
+
+  @override
+  String get audioOffline =>
+      'This hymn is unavailable offline. Download it first.';
+
+  @override
+  String get audioFailed => 'Could not play the recording. Try again.';
+
+  @override
+  String get nowPlaying => 'Now playing';
+
+  @override
+  String get playerTitle => 'Hymn player';
+
+  @override
+  String get seekPosition => 'Playback position';
+
+  @override
+  String get downloadedBadge => 'Available offline';
+
+  @override
+  String totalCount(int count) {
+    return '$count items';
+  }
+
+  @override
+  String get downloadCompleted => 'Hymn downloaded.';
+
+  @override
+  String get downloadCanceled => 'Download cancelled.';
+
+  @override
+  String get downloadDeleted => 'Download deleted.';
+
+  @override
+  String get downloadFailed => 'Could not download the hymn.';
+
+  @override
+  String downloadAllStarted(int count) {
+    return 'Downloading $count hymns.';
+  }
+
+  @override
+  String downloadProgress(int percent) {
+    return '$percent%';
+  }
 }

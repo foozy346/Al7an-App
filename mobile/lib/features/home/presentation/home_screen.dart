@@ -2,16 +2,22 @@ import 'package:al7an_app/features/auth/domain/app_user.dart';
 import 'package:al7an_app/features/home/domain/home_section.dart';
 import 'package:al7an_app/features/home/presentation/widgets/home_header.dart';
 import 'package:al7an_app/features/home/presentation/widgets/menu_tile.dart';
+import 'package:al7an_app/features/hymns/data/connectivity_service.dart';
 import 'package:al7an_app/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.user});
+  const HomeScreen({super.key, required this.user, this.connectivity});
 
   final AppUser user;
+  final ConnectivityService? connectivity;
 
   void _openSection(BuildContext context, String sectionId) {
+    if (sectionId == 'hymns') {
+      context.push('/home/hymns');
+      return;
+    }
     context.push('/home/section/$sectionId');
   }
 
@@ -24,7 +30,9 @@ class HomeScreen extends StatelessWidget {
       backgroundColor: theme.scaffoldBackgroundColor,
       body: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(child: HomeHeader(user: user)),
+          SliverToBoxAdapter(
+            child: HomeHeader(user: user, connectivity: connectivity),
+          ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 14),
             sliver: SliverToBoxAdapter(

@@ -1,12 +1,15 @@
 import 'package:al7an_app/core/theme/app_theme.dart';
 import 'package:al7an_app/features/auth/domain/app_user.dart';
+import 'package:al7an_app/features/hymns/data/connectivity_service.dart';
+import 'package:al7an_app/features/hymns/presentation/widgets/connectivity_badge.dart';
 import 'package:al7an_app/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeHeader extends StatelessWidget {
-  const HomeHeader({super.key, required this.user});
+  const HomeHeader({super.key, required this.user, this.connectivity});
 
   final AppUser user;
+  final ConnectivityService? connectivity;
 
   @override
   Widget build(BuildContext context) {
@@ -137,42 +140,51 @@ class HomeHeader extends StatelessWidget {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  Container(
-                    key: const Key('statusBadge'),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.16),
+                  if (connectivity != null)
+                    KeyedSubtree(
+                      key: const Key('statusBadge'),
+                      child: ConnectivityBadge(
+                        service: connectivity!,
+                        onDark: true,
+                      ),
+                    )
+                  else
+                    Container(
+                      key: const Key('statusBadge'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.16),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF67D897),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.statusOnline,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF67D897),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          l10n.statusOnline,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                   const SizedBox(width: 10),
                   Flexible(
                     child: Text(

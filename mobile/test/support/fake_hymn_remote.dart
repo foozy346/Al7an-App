@@ -44,6 +44,7 @@ HymnOccasion occasion(String id, {String? name, int sortOrder = 1}) =>
 
 Hymn hymn(
   String id, {
+  String? title,
   String stageId = 'stage-1',
   String? occasionId,
   String? audioPath,
@@ -51,7 +52,7 @@ Hymn hymn(
   int sortOrder = 1,
 }) => Hymn(
   id: id,
-  title: 'لحن $id',
+  title: title ?? 'لحن $id',
   stageId: stageId,
   occasionId: occasionId,
   audioPath: audioPath,

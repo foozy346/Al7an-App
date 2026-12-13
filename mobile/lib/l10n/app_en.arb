@@ -67,5 +67,121 @@
   "adminWebHint": "You can manage data from the web dashboard.",
   "configurationTitle": "App configuration",
   "configurationBody": "Supabase is not configured. Add SUPABASE_URL and SUPABASE_ANON_KEY to .env and restart the app.",
-  "genericError": "Something went wrong. Please try again."
+  "genericError": "Something went wrong. Please try again.",
+  "libraryTitle": "Hymn library",
+  "librarySubtitle": "Listen and read hymn texts",
+  "searchHymnsHint": "Search hymns by title",
+  "filterStage": "Stage",
+  "filterOccasion": "Occasion",
+  "filterAll": "All",
+  "clearFilters": "Clear filters",
+  "libraryEmptyTitle": "No hymns yet",
+  "libraryEmptyBody": "Published hymns from the admin panel will appear here.",
+  "libraryNoResultsTitle": "No results",
+  "libraryNoResultsBody": "Try changing the search or filters.",
+  "libraryLoadError": "Could not load the hymn library. Check your connection and try again.",
+  "retry": "Try again",
+  "statusOffline": "Offline",
+  "lastSynced": "Updated {time}",
+  "@lastSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hymnCount": "{count} hymns",
+  "@hymnCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unknownStage": "Unspecified stage",
+  "noOccasion": "No occasion",
+  "hasAudio": "Recording available",
+  "noAudio": "No recording",
+  "downloadAction": "Download",
+  "downloadingAction": "Downloading...",
+  "downloadedAction": "Downloaded",
+  "downloadFailedAction": "Download failed",
+  "cancelDownload": "Cancel",
+  "retryDownload": "Retry download",
+  "deleteDownload": "Delete download",
+  "downloadAll": "Download all",
+  "downloadStage": "Download this stage",
+  "downloadOccasion": "Download this occasion",
+  "storageTitle": "Downloads",
+  "storageSubtitle": "Manage files saved on this device",
+  "storageEmptyTitle": "No downloads yet",
+  "storageEmptyBody": "Download hymns from the library to listen offline.",
+  "storageUsed": "Storage used",
+  "deleteAllDownloads": "Delete all downloads",
+  "deleteAllConfirm": "Delete all downloads?",
+  "deleteOneConfirm": "Delete this download?",
+  "delete": "Delete",
+  "cancel": "Cancel",
+  "readerTitle": "Hymn text",
+  "textCoptic": "Coptic",
+  "textTransliteration": "Transliteration",
+  "textArabic": "Arabic",
+  "fontSizeLabel": "Font size",
+  "increaseFont": "Increase font size",
+  "decreaseFont": "Decrease font size",
+  "resetFont": "Default size",
+  "textEmpty": "There is no text in this column yet.",
+  "readerSettings": "Reading settings",
+  "showText": "Show text",
+  "hideText": "Hide text",
+  "audioRecording": "Recording",
+  "play": "Play",
+  "pause": "Pause",
+  "stop": "Stop",
+  "playbackSpeed": "Playback speed",
+  "loopMode": "Repeat",
+  "loopOff": "No repeat",
+  "loopWhole": "Repeat hymn",
+  "loopSegment": "Repeat segment",
+  "segmentStart": "Segment start",
+  "segmentEnd": "Segment end",
+  "applySegment": "Apply segment",
+  "clearSegment": "Clear segment",
+  "invalidSegment": "The segment end must follow the start and stay within the recording.",
+  "segmentSaved": "Segment repeat is on.",
+  "audioNoRecording": "This hymn has no recording.",
+  "audioOffline": "This hymn is unavailable offline. Download it first.",
+  "audioFailed": "Could not play the recording. Try again.",
+  "nowPlaying": "Now playing",
+  "playerTitle": "Hymn player",
+  "seekPosition": "Playback position",
+  "downloadedBadge": "Available offline",
+  "totalCount": "{count} items",
+  "@totalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadCompleted": "Hymn downloaded.",
+  "downloadCanceled": "Download cancelled.",
+  "downloadDeleted": "Download deleted.",
+  "downloadFailed": "Could not download the hymn.",
+  "downloadAllStarted": "Downloading {count} hymns.",
+  "@downloadAllStarted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadProgress": "{percent}%",
+  "@downloadProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  }
 }
