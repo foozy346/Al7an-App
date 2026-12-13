@@ -217,6 +217,9 @@
 | Phase 3 item 3 — reader | `c1730a3 feat(mobile): add the hymn reader with column toggles and saved font size` |
 | Phase 3 item 4 — audio | `0d22e39 feat(mobile): add hymn audio playback with speed, looping and background controls` |
 | Phase 3 item 5 — downloads + storage | `f77ae40 feat(mobile): add hymn downloads with progress, retry and storage management` |
+| Phase 3 follow-up — streaming + web guard | `23f543f fix(mobile): stream downloads and hide them when storage is unsupported` |
+| Phase 3 follow-up — migration version | `b063a98 chore(db): align the Phase 3 migration version with the live project` |
+| Phase 3 docs — verification + device checklist | `390628b docs: record Phase 3 verification, advisors and manual device checklist` |
 
 ---
 
@@ -337,7 +340,7 @@ Do **not** mark these as passed until the checklist below is run.
 
 ### Manual smoke-test checklist (live Supabase)
 
-1. The nine migrations are already applied. Confirm with `supabase migration list` or the SQL editor; do **not** re-run them.
+1. The ten migrations are already applied. Confirm with `supabase migration list` or the SQL editor; do **not** re-run them.
 2. In **Storage**, confirm `hymn-audio` is **private**, 25 MiB, and lists the audio MIME types (already verified through SQL).
 3. Create/promote the demo admin (`admin@al7an.test`) and a normal user (`user@al7an.test`).
 4. Sign in to the admin dashboard as the admin and confirm `/dashboard` loads counts.
