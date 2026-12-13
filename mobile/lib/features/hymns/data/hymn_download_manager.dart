@@ -34,11 +34,12 @@ class HttpDownloadClient implements DownloadHttpClient {
 
   @override
   Future<DownloadHttpResponse> get(Uri uri) async {
-    final response = await _client.get(uri);
+    final request = http.Request('GET', uri);
+    final response = await _client.send(request);
     return DownloadHttpResponse(
       statusCode: response.statusCode,
       contentLength: response.contentLength,
-      body: Stream.value(response.bodyBytes),
+      body: response.stream,
     );
   }
 
@@ -116,7 +117,9 @@ class HymnDownloadManager extends ChangeNotifier {
   /// are kept, and concurrent calls for the same hymn are ignored.
   Future<bool> downloadHymn(Hymn hymn) async {
     await initialize();
-    if (!hymn.hasAudio || _activeClients.containsKey(hymn.id)) {
+    if (!_storage.isSupported ||
+        !hymn.hasAudio ||
+        _activeClients.containsKey(hymn.id)) {
       return false;
     }
 
